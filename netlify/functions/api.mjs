@@ -37,7 +37,7 @@ const verify = (t) => {
 
 // ---------- data ----------
 const DEF = {
-  items: [], moves: [], customers: [], invoices: [], users: [], expenses: [],
+  items: [], moves: [], customers: [], invoices: [], users: [], expenses: [], sims: [],
   settings: { prefix: "TKD-", next: 1, taxRate: 0.07, company: "The Kart Depot", contact: "Evokartschool@gmail.com · +1 954-520-1080" }
 };
 async function load(st, k) { return (await st.get(k, { type: "json" })) ?? structuredClone(DEF[k]); }
@@ -142,9 +142,9 @@ export default async (req) => {
   try {
     // full state
     if (path === "state" && req.method === "GET") {
-      const [items, moves, customers, invoices, settings, expenses] = await Promise.all(["items", "moves", "customers", "invoices", "settings", "expenses"].map((k) => load(st, k)));
+      const [items, moves, customers, invoices, settings, expenses, sims] = await Promise.all(["items", "moves", "customers", "invoices", "settings", "expenses", "sims"].map((k) => load(st, k)));
       const users = admin ? users0.map(({ pin, ...u }) => u) : [];
-      return json(strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users, expenses }, me.role));
+      return json(strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users, expenses, sims }, me.role));
     }
 
     // items
@@ -213,10 +213,48 @@ export default async (req) => {
       const qty = Math.max(1, Number(body.qty) || 1), unit = r2(Math.max(0, Number(body.unit) || 0));
       const e = { id: i >= 0 ? ex[i].id : uid(), date: /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? body.date : new Date().toISOString().slice(0, 10),
         event: str(body.event, 120), mechanic: str(body.mechanic, 80), type: TYPES.includes(body.type) ? body.type : "diaria",
-        qty, unit, total: r2(qty * unit), note: str(body.note, 300), user: me.name, created: i >= 0 ? ex[i].created : Date.now() };
+        qty, unit, total: r2(qty * unit), note: str(body.note, 300), user: me.name, simId: i >= 0 ? ex[i].simId || null : null, created: i >= 0 ? ex[i].created : Date.now() };
       if (i >= 0) ex[i] = e; else ex.push(e);
       await save(st, "expenses", ex);
       return json({ expense: e });
+    }
+    // saved simulations
+    if (path === "sim" && req.method === "POST") {
+      need();
+      const sims = await load(st, "sims");
+      const i = sims.findIndex((x) => x.id === body.id);
+      const n = (v) => r2(Math.max(0, Number(v) || 0));
+      const d = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : new Date().toISOString().slice(0, 10));
+      const sim = { id: i >= 0 ? sims[i].id : uid(), name: str(body.name, 80), event: str(body.event, 120), from: d(body.from), to: d(body.to),
+        hotel: n(body.hotel), pq: Math.max(1, int(body.pq) || 2), alimentacao: n(body.alimentacao), pulseira: n(body.pulseira),
+        mechs: (Array.isArray(body.mechs) ? body.mechs : []).slice(0, 20).map((m) => ({ name: str(m.name, 80), diaria: n(m.diaria), passagem: n(m.passagem) })),
+        total: n(body.total), launched: i >= 0 ? sims[i].launched || null : null, created: i >= 0 ? sims[i].created : Date.now(), updated: Date.now() };
+      if (i >= 0) sims[i] = sim; else sims.push(sim);
+      await save(st, "sims", sims);
+      return json({ sim });
+    }
+    if (path === "sim" && req.method === "DELETE") {
+      need();
+      await save(st, "sims", (await load(st, "sims")).filter((x) => x.id !== body.id));
+      return json({ ok: true });
+    }
+    // launch (or re-launch) a simulation: replaces the costs it created before
+    if (path === "sim/launch" && req.method === "POST") {
+      need();
+      const [sims, ex] = await Promise.all([load(st, "sims"), load(st, "expenses")]);
+      const sim = sims.find((x) => x.id === body.id);
+      if (!sim) return err("Simulação não encontrada", 404);
+      const TYPES = ["diaria", "passagem", "hotel", "alimentacao", "pulseira"];
+      const keep = ex.filter((x) => x.simId !== sim.id);
+      const rows = (Array.isArray(body.rows) ? body.rows : []).slice(0, 200).map((r) => {
+        const qty = Math.max(1, Number(r.qty) || 1), unit = r2(Math.max(0, Number(r.unit) || 0));
+        return { id: uid(), simId: sim.id, date: sim.from, event: sim.event, mechanic: str(r.mechanic, 80), type: TYPES.includes(r.type) ? r.type : "diaria",
+          qty, unit, total: r2(qty * unit), note: str(r.note, 300), user: me.name, created: Date.now() };
+      }).filter((r) => r.unit > 0);
+      sim.launched = Date.now();
+      await save(st, "expenses", [...keep, ...rows]);
+      await save(st, "sims", sims);
+      return json({ sim, count: rows.length });
     }
     if (path === "expense" && req.method === "DELETE") {
       need();
