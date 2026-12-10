@@ -1,0 +1,327 @@
+// TKD Control – API (Netlify Function v2 + Netlify Blobs)
+import { getStore } from "@netlify/blobs";
+import crypto from "node:crypto";
+
+export const config = { path: "/api/*" };
+
+const store = () => getStore({ name: "tkd-control", consistency: "strong" });
+const SECRET = () => process.env.APP_SECRET || "dev-secret-change-me";
+const json = (d, s = 200) =>
+  new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+const err = (m, s = 400) => json({ error: m }, s);
+const uid = () => crypto.randomBytes(6).toString("hex");
+const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const int = (n) => Math.max(0, Math.round(Number(n) || 0));
+const str = (s, max = 300) => String(s ?? "").trim().slice(0, max);
+
+// ---------- auth ----------
+const hashPin = (pin, salt = crypto.randomBytes(8).toString("hex")) =>
+  salt + ":" + crypto.scryptSync(String(pin), salt, 32).toString("hex");
+const checkPin = (pin, h) => {
+  if (!h) return false;
+  const [salt, hx] = h.split(":");
+  const a = Buffer.from(hx, "hex"), b = crypto.scryptSync(String(pin), salt, 32);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+};
+const sign = (p) => {
+  const b = Buffer.from(JSON.stringify(p)).toString("base64url");
+  return b + "." + crypto.createHmac("sha256", SECRET()).update(b).digest("base64url");
+};
+const verify = (t) => {
+  if (!t || !t.includes(".")) return null;
+  const [b, s] = t.split(".");
+  const e = crypto.createHmac("sha256", SECRET()).update(b).digest("base64url");
+  if (e.length !== s.length || !crypto.timingSafeEqual(Buffer.from(e), Buffer.from(s))) return null;
+  try { const p = JSON.parse(Buffer.from(b, "base64url").toString()); return p.exp > Date.now() ? p : null; } catch { return null; }
+};
+
+// ---------- data ----------
+const DEF = {
+  items: [], moves: [], customers: [], invoices: [], users: [],
+  settings: { prefix: "TKD-", next: 1, taxRate: 0.07, company: "The Kart Depot", contact: "Evokartschool@gmail.com · +1 954-520-1080" }
+};
+async function load(st, k) { return (await st.get(k, { type: "json" })) ?? structuredClone(DEF[k]); }
+async function save(st, k, v) { await st.setJSON(k, v); }
+
+const isLowNew = (i) => i.newMin > 0 && i.newQty <= i.newMin;
+const isLowUsed = (i) => i.usedMin > 0 && i.usedQty <= i.usedMin;
+const lowKeys = (items) => new Set(items.flatMap((i) => [isLowNew(i) ? i.id + ":n" : null, isLowUsed(i) ? i.id + ":u" : null]).filter(Boolean));
+
+async function notify(subject, message) {
+  const base = process.env.URL;
+  if (!base) return;
+  try {
+    await fetch(base + "/", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ "form-name": "alerts", subject, message }).toString()
+    });
+  } catch {}
+}
+
+async function alertNewLows(before, items) {
+  const now = lowKeys(items);
+  const fresh = [...now].filter((k) => !before.has(k));
+  if (!fresh.length) return;
+  const lines = fresh.map((k) => {
+    const [id, side] = k.split(":");
+    const i = items.find((x) => x.id === id);
+    return side === "n"
+      ? `NOVO – ${i.name}: ${i.newQty} em estoque (mínimo ${i.newMin}). Comprar ${Math.max(0, (i.newIdeal || i.newMin * 2) - i.newQty)}.`
+      : `USADO – ${i.name}: ${i.usedQty} em estoque (mínimo ${i.usedMin}). Repor ${Math.max(0, (i.usedIdeal || i.usedMin * 2) - i.usedQty)}.`;
+  });
+  await notify("TKD Control – estoque no mínimo", lines.join("\n"));
+}
+
+function cleanItem(b, old = {}) {
+  const it = {
+    id: old.id || uid(),
+    name: str(b.name, 120) || old.name || "Item",
+    cat: str(b.cat ?? old.cat, 60),
+    sku: str(b.sku ?? old.sku, 60),
+    newQty: int(b.newQty ?? old.newQty), newMin: int(b.newMin ?? old.newMin), newIdeal: int(b.newIdeal ?? old.newIdeal),
+    newCost: r2(b.newCost ?? old.newCost), salePrice: r2(b.salePrice ?? old.salePrice),
+    usedQty: int(b.usedQty ?? old.usedQty), usedMin: int(b.usedMin ?? old.usedMin), usedIdeal: int(b.usedIdeal ?? old.usedIdeal),
+    usedValue: r2(b.usedValue ?? old.usedValue),
+    created: old.created || Date.now(), updated: Date.now()
+  };
+  return it;
+}
+
+function strip(state, role) {
+  if (role === "admin") return state;
+  const items = state.items.map(({ newCost, usedValue, ...r }) => r);
+  return { items, moves: state.moves.slice(-300), settings: { company: state.settings.company } };
+}
+
+function addMove(moves, m) {
+  moves.push({ id: uid(), ts: Date.now(), ...m });
+  if (moves.length > 5000) moves.splice(0, moves.length - 5000);
+}
+
+// ---------- handler ----------
+export default async (req) => {
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
+  const st = store();
+  let body = {};
+  if (req.method !== "GET") { try { body = await req.json(); } catch { body = {}; } }
+
+  // login
+  if (path === "login" && req.method === "POST") {
+    const ip = req.headers.get("x-nf-client-connection-ip") || "x";
+    const fails = (await st.get("fails", { type: "json" })) || {};
+    const f = fails[ip];
+    if (f && f.n >= 8 && Date.now() - f.t < 15 * 60e3) return err("Muitas tentativas. Tente em 15 minutos.", 429);
+    const pin = str(body.pin, 12);
+    let users = await load(st, "users");
+    if (!users.length && process.env.ADMIN_PIN && pin === process.env.ADMIN_PIN) {
+      users = [{ id: uid(), name: "Admin", role: "admin", pin: hashPin(pin), created: Date.now() }];
+      await save(st, "users", users);
+    }
+    const u = users.find((x) => !x.disabled && checkPin(pin, x.pin));
+    if (!u) {
+      fails[ip] = { n: (f && Date.now() - f.t < 15 * 60e3 ? f.n : 0) + 1, t: Date.now() };
+      await st.setJSON("fails", fails);
+      await new Promise((r) => setTimeout(r, 800));
+      return err("PIN inválido", 401);
+    }
+    if (fails[ip]) { delete fails[ip]; await st.setJSON("fails", fails); }
+    const token = sign({ uid: u.id, role: u.role, name: u.name, exp: Date.now() + 30 * 864e5 });
+    return json({ token, user: { id: u.id, name: u.name, role: u.role } });
+  }
+
+  const auth = verify((req.headers.get("authorization") || "").replace(/^Bearer /, ""));
+  if (!auth) return err("Sessão expirada", 401);
+  const users0 = await load(st, "users");
+  const me = users0.find((x) => x.id === auth.uid && !x.disabled);
+  if (!me) return err("Usuário sem acesso", 401);
+  const admin = me.role === "admin";
+  const need = () => { if (!admin) throw Object.assign(new Error("Somente admin"), { code: 403 }); };
+
+  try {
+    // full state
+    if (path === "state" && req.method === "GET") {
+      const [items, moves, customers, invoices, settings] = await Promise.all(["items", "moves", "customers", "invoices", "settings"].map((k) => load(st, k)));
+      const users = admin ? users0.map(({ pin, ...u }) => u) : [];
+      return json(strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users }, me.role));
+    }
+
+    // items
+    if (path === "item" && req.method === "POST") {
+      need();
+      const items = await load(st, "items");
+      const before = lowKeys(items);
+      const i = items.findIndex((x) => x.id === body.id);
+      const it = cleanItem(body, i >= 0 ? items[i] : {});
+      if (i >= 0) items[i] = it; else items.push(it);
+      await save(st, "items", items);
+      await alertNewLows(before, items);
+      return json({ item: it });
+    }
+    if (path === "item" && req.method === "DELETE") {
+      need();
+      const items = (await load(st, "items")).filter((x) => x.id !== body.id);
+      await save(st, "items", items);
+      return json({ ok: true });
+    }
+    if (path === "import" && req.method === "POST") {
+      need();
+      const items = await load(st, "items");
+      const rows = Array.isArray(body.rows) ? body.rows.slice(0, 2000) : [];
+      let added = 0, updated = 0;
+      for (const r of rows) {
+        if (!str(r.name)) continue;
+        const i = items.findIndex((x) => (r.sku && x.sku && x.sku === str(r.sku)) || x.name.toLowerCase() === str(r.name).toLowerCase());
+        if (i >= 0) { items[i] = cleanItem(r, items[i]); updated++; } else { items.push(cleanItem(r)); added++; }
+      }
+      await save(st, "items", items);
+      return json({ added, updated });
+    }
+
+    // stock movement: in | sale | writeoff | toTeam | adjust
+    if (path === "move" && req.method === "POST") {
+      const items = await load(st, "items");
+      const moves = await load(st, "moves");
+      const before = lowKeys(items);
+      const it = items.find((x) => x.id === body.itemId);
+      if (!it) return err("Item não encontrado", 404);
+      const qty = int(body.qty);
+      const type = body.type, side = body.side === "used" ? "used" : "new";
+      if (!qty && type !== "adjust") return err("Quantidade inválida");
+      const k = side === "used" ? "usedQty" : "newQty";
+      if (type === "in") it[k] += qty;
+      else if (type === "sale") { if (side !== "new") return err("Venda só do estoque novo"); if (it.newQty < qty) return err("Estoque insuficiente"); it.newQty -= qty; }
+      else if (type === "writeoff") { if (it[k] < qty) return err("Estoque insuficiente"); it[k] -= qty; }
+      else if (type === "toTeam") { if (it.newQty < qty) return err("Estoque novo insuficiente"); it.newQty -= qty; it.usedQty += qty; }
+      else if (type === "adjust") { need(); it[k] = int(body.qty); }
+      else return err("Tipo inválido");
+      it.updated = Date.now();
+      addMove(moves, { itemId: it.id, item: it.name, side: type === "toTeam" ? "new→used" : side, type, qty, note: str(body.note, 200), user: me.name });
+      await save(st, "items", items);
+      await save(st, "moves", moves);
+      await alertNewLows(before, items);
+      return json({ item: admin ? it : strip({ items: [it], moves: [], settings: {} }, "team").items[0] });
+    }
+
+    // customers
+    if (path === "customer" && req.method === "POST") {
+      need();
+      const cs = await load(st, "customers");
+      const i = cs.findIndex((x) => x.id === body.id);
+      const c = { id: i >= 0 ? cs[i].id : uid(), name: str(body.name, 120) || "Cliente", phone: str(body.phone, 40), email: str(body.email, 120),
+        address: str(body.address, 300), notes: str(body.notes, 500), created: i >= 0 ? cs[i].created : Date.now() };
+      if (i >= 0) cs[i] = c; else cs.push(c);
+      await save(st, "customers", cs);
+      return json({ customer: c });
+    }
+    if (path === "customer" && req.method === "DELETE") {
+      need();
+      const inv = await load(st, "invoices");
+      if (inv.some((x) => x.customerId === body.id)) return err("Cliente tem invoices; não pode ser apagado");
+      await save(st, "customers", (await load(st, "customers")).filter((x) => x.id !== body.id));
+      return json({ ok: true });
+    }
+
+    // invoices
+    if (path === "invoice" && req.method === "POST") {
+      need();
+      const [items, moves, invoices, settings, customers] = await Promise.all(["items", "moves", "invoices", "settings", "customers"].map((k) => load(st, k)));
+      const before = lowKeys(items);
+      const cust = customers.find((x) => x.id === body.customerId);
+      if (!cust) return err("Escolha o cliente");
+      const lines = (Array.isArray(body.lines) ? body.lines : []).slice(0, 100).map((l) => ({
+        itemId: l.itemId || null, desc: str(l.desc, 160), qty: int(l.qty) || 1, price: r2(l.price)
+      })).filter((l) => l.desc);
+      if (!lines.length) return err("Adicione pelo menos um item");
+      for (const l of lines) if (l.itemId) {
+        const it = items.find((x) => x.id === l.itemId);
+        if (!it) return err("Item não encontrado: " + l.desc);
+        if (it.newQty < l.qty) return err(`Estoque insuficiente: ${it.name} (${it.newQty})`);
+      }
+      const number = (settings.prefix || "TKD-") + String(settings.next || 1).padStart(4, "0");
+      const sub = r2(lines.reduce((s, l) => s + l.qty * l.price, 0));
+      const rate = body.noTax ? 0 : Number(settings.taxRate ?? 0.07);
+      const tax = r2(sub * rate);
+      const inv = { id: uid(), number, customerId: cust.id, customer: { name: cust.name, phone: cust.phone, email: cust.email, address: cust.address },
+        date: str(body.date, 10) || new Date().toISOString().slice(0, 10), lines, subtotal: sub, taxRate: rate, tax, total: r2(sub + tax),
+        status: "open", notes: str(body.notes, 500), user: me.name, created: Date.now() };
+      for (const l of lines) if (l.itemId) {
+        const it = items.find((x) => x.id === l.itemId);
+        it.newQty -= l.qty; it.updated = Date.now();
+        addMove(moves, { itemId: it.id, item: it.name, side: "new", type: "sale", qty: l.qty, note: number + " · " + cust.name, user: me.name, invoiceId: inv.id });
+      }
+      invoices.push(inv);
+      settings.next = (settings.next || 1) + 1;
+      await Promise.all([save(st, "items", items), save(st, "moves", moves), save(st, "invoices", invoices), save(st, "settings", settings)]);
+      await alertNewLows(before, items);
+      return json({ invoice: inv });
+    }
+    if (path === "invoice/status" && req.method === "POST") {
+      need();
+      const [invoices, items, moves] = await Promise.all(["invoices", "items", "moves"].map((k) => load(st, k)));
+      const inv = invoices.find((x) => x.id === body.id);
+      if (!inv) return err("Invoice não encontrado", 404);
+      const s = body.status;
+      if (!["open", "paid", "void"].includes(s)) return err("Status inválido");
+      if (inv.status === "void") return err("Invoice cancelado não pode ser alterado");
+      if (s === "void") {
+        for (const l of inv.lines) if (l.itemId) {
+          const it = items.find((x) => x.id === l.itemId);
+          if (it) { it.newQty += l.qty; addMove(moves, { itemId: it.id, item: it.name, side: "new", type: "in", qty: l.qty, note: "Cancelado " + inv.number, user: me.name }); }
+        }
+        await Promise.all([save(st, "items", items), save(st, "moves", moves)]);
+      }
+      inv.status = s; inv.paidAt = s === "paid" ? Date.now() : null;
+      await save(st, "invoices", invoices);
+      return json({ invoice: inv });
+    }
+
+    // users (admin)
+    if (path === "user" && req.method === "POST") {
+      need();
+      const users = await load(st, "users");
+      const pin = str(body.pin, 12);
+      if (body.id) {
+        const u = users.find((x) => x.id === body.id);
+        if (!u) return err("Usuário não encontrado", 404);
+        if (body.name) u.name = str(body.name, 60);
+        if (body.role && u.id !== me.id) u.role = body.role === "admin" ? "admin" : "team";
+        if (typeof body.disabled === "boolean" && u.id !== me.id) u.disabled = body.disabled;
+        if (pin) { if (!/^\d{6}$/.test(pin)) return err("PIN deve ter 6 números"); if (users.some((x) => x.id !== u.id && checkPin(pin, x.pin))) return err("PIN já usado"); u.pin = hashPin(pin); }
+      } else {
+        if (!/^\d{6}$/.test(pin)) return err("PIN deve ter 6 números");
+        if (users.some((x) => checkPin(pin, x.pin))) return err("PIN já usado");
+        users.push({ id: uid(), name: str(body.name, 60) || "Equipe", role: body.role === "admin" ? "admin" : "team", pin: hashPin(pin), created: Date.now() });
+      }
+      await save(st, "users", users);
+      return json({ users: users.map(({ pin, ...u }) => u) });
+    }
+    if (path === "mypin" && req.method === "POST") {
+      const users = await load(st, "users");
+      const pin = str(body.pin, 12);
+      if (!/^\d{6}$/.test(pin)) return err("PIN deve ter 6 números");
+      if (users.some((x) => x.id !== me.id && checkPin(pin, x.pin))) return err("PIN já usado");
+      users.find((x) => x.id === me.id).pin = hashPin(pin);
+      await save(st, "users", users);
+      return json({ ok: true });
+    }
+
+    // settings
+    if (path === "settings" && req.method === "POST") {
+      need();
+      const s = await load(st, "settings");
+      if (body.prefix != null) s.prefix = str(body.prefix, 10);
+      if (body.next != null) s.next = Math.max(1, int(body.next));
+      if (body.taxRate != null) s.taxRate = Math.min(0.5, Math.max(0, Number(body.taxRate) || 0));
+      if (body.company != null) s.company = str(body.company, 80);
+      if (body.contact != null) s.contact = str(body.contact, 160);
+      await save(st, "settings", s);
+      return json({ settings: s });
+    }
+
+    return err("Rota não encontrada", 404);
+  } catch (e) {
+    return err(e.message || "Erro", e.code || 500);
+  }
+};
