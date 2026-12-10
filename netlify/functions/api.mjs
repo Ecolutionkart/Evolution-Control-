@@ -223,7 +223,7 @@ export default async (req) => {
       need();
       const ex = await load(st, "expenses");
       const i = ex.findIndex((x) => x.id === body.id);
-      const TYPES = ["diaria", "passagem", "hotel", "alimentacao", "pulseira"];
+      const TYPES = ["diaria", "semana", "passagem", "hotel", "alimentacao", "pulseira"];
       const qty = Math.max(1, Number(body.qty) || 1), unit = r2(Math.max(0, Number(body.unit) || 0));
       const e = { id: i >= 0 ? ex[i].id : uid(), date: /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? body.date : new Date().toISOString().slice(0, 10),
         event: str(body.event, 120), mechanic: str(body.mechanic, 80), type: TYPES.includes(body.type) ? body.type : "diaria",
@@ -241,7 +241,7 @@ export default async (req) => {
       const d = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : new Date().toISOString().slice(0, 10));
       const sim = { id: i >= 0 ? sims[i].id : uid(), name: str(body.name, 80), event: str(body.event, 120), from: d(body.from), to: d(body.to),
         hotel: n(body.hotel), pq: Math.max(1, int(body.pq) || 2), alimentacao: n(body.alimentacao), pulseira: n(body.pulseira),
-        mechs: (Array.isArray(body.mechs) ? body.mechs : []).slice(0, 20).map((m) => ({ name: str(m.name, 80), diaria: n(m.diaria), passagem: n(m.passagem) })),
+        mechs: (Array.isArray(body.mechs) ? body.mechs : []).slice(0, 20).map((m) => ({ name: str(m.name, 80), mode: m.mode === "week" ? "week" : "day", diaria: n(m.diaria), qty: m.qty === null || m.qty === "" || m.qty === undefined ? null : Math.max(0, int(m.qty) || 0), passagem: n(m.passagem) })),
         total: n(body.total), launched: i >= 0 ? sims[i].launched || null : null, created: i >= 0 ? sims[i].created : Date.now(), updated: Date.now() };
       if (i >= 0) sims[i] = sim; else sims.push(sim);
       await save(st, "sims", sims);
@@ -258,7 +258,7 @@ export default async (req) => {
       const [sims, ex] = await Promise.all([load(st, "sims"), load(st, "expenses")]);
       const sim = sims.find((x) => x.id === body.id);
       if (!sim) return err("Simulação não encontrada", 404);
-      const TYPES = ["diaria", "passagem", "hotel", "alimentacao", "pulseira"];
+      const TYPES = ["diaria", "semana", "passagem", "hotel", "alimentacao", "pulseira"];
       const keep = ex.filter((x) => x.simId !== sim.id);
       const rows = (Array.isArray(body.rows) ? body.rows : []).slice(0, 200).map((r) => {
         const qty = Math.max(1, Number(r.qty) || 1), unit = r2(Math.max(0, Number(r.unit) || 0));
