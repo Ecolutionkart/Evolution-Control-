@@ -209,7 +209,7 @@ export default async (req) => {
       need();
       const ex = await load(st, "expenses");
       const i = ex.findIndex((x) => x.id === body.id);
-      const TYPES = ["diaria", "passagem", "alimentacao", "pulseira"];
+      const TYPES = ["diaria", "passagem", "hotel", "alimentacao", "pulseira"];
       const qty = Math.max(1, Number(body.qty) || 1), unit = r2(Math.max(0, Number(body.unit) || 0));
       const e = { id: i >= 0 ? ex[i].id : uid(), date: /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? body.date : new Date().toISOString().slice(0, 10),
         event: str(body.event, 120), mechanic: str(body.mechanic, 80), type: TYPES.includes(body.type) ? body.type : "diaria",
