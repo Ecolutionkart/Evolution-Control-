@@ -1,4 +1,4 @@
-// TKD Control – API (Netlify Function v2 + Netlify Blobs)
+// Team Control – API (Netlify Function v2 + Netlify Blobs)
 import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 
@@ -70,7 +70,7 @@ async function alertNewLows(before, items) {
       ? `NOVO – ${i.name}: ${i.newQty} em estoque (mínimo ${i.newMin}). Comprar ${Math.max(0, (i.newIdeal || i.newMin * 2) - i.newQty)}.`
       : `USADO – ${i.name}: ${i.usedQty} em estoque (mínimo ${i.usedMin}). Repor ${Math.max(0, (i.usedIdeal || i.usedMin * 2) - i.usedQty)}.`;
   });
-  await notify("TKD Control – estoque no mínimo", lines.join("\n"));
+  await notify("Team Control – estoque no mínimo", lines.join("\n"));
 }
 
 function cleanItem(b, old = {}) {
