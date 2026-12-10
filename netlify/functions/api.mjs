@@ -149,6 +149,7 @@ export default async (req) => {
       if (todo.length) {
         const its = await load(st, "items");
         for (const b of todo) for (const r of b.rows) {
+          if (b.rename) { const x = its.find((y) => y.sku === r.sku); if (x) { if (r.name) x.name = r.name; if (r.cat) x.cat = r.cat; x.updated = Date.now(); } continue; }
           if (r.sku ? its.some((x) => x.sku === r.sku) : its.some((x) => x.name.toLowerCase() === r.name.toLowerCase())) continue;
           its.push(cleanItem(r));
         }
