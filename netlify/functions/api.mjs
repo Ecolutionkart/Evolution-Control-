@@ -1,6 +1,7 @@
 // Team Control – API (Netlify Function v2 + Netlify Blobs)
 import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
+import SEEDS from "./seeds.mjs";
 
 export const config = { path: "/api/*" };
 
@@ -143,6 +144,17 @@ export default async (req) => {
   try {
     // full state
     if (path === "state" && req.method === "GET") {
+      const done = (await st.get("seeds", { type: "json" })) || [];
+      const todo = SEEDS.filter((b) => !done.includes(b.id));
+      if (todo.length) {
+        const its = await load(st, "items");
+        for (const b of todo) for (const r of b.rows) {
+          if (r.sku ? its.some((x) => x.sku === r.sku) : its.some((x) => x.name.toLowerCase() === r.name.toLowerCase())) continue;
+          its.push(cleanItem(r));
+        }
+        await save(st, "items", its);
+        await st.setJSON("seeds", [...done, ...todo.map((b) => b.id)]);
+      }
       const [items, moves, customers, invoices, settings, expenses, sims] = await Promise.all(["items", "moves", "customers", "invoices", "settings", "expenses", "sims"].map((k) => load(st, k)));
       const users = admin ? users0.map(({ pin, ...u }) => u) : [];
       return json(strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users, expenses, sims }, me.role));
