@@ -79,6 +79,7 @@ function cleanItem(b, old = {}) {
     name: str(b.name, 120) || old.name || "Item",
     cat: str(b.cat ?? old.cat, 60),
     sku: str(b.sku ?? old.sku, 60),
+    brand: str(b.brand ?? old.brand, 60),
     newQty: int(b.newQty ?? old.newQty), newMin: int(b.newMin ?? old.newMin), newIdeal: int(b.newIdeal ?? old.newIdeal),
     newCost: r2(b.newCost ?? old.newCost), salePrice: r2(b.salePrice ?? old.salePrice),
     usedQty: int(b.usedQty ?? old.usedQty), usedMin: int(b.usedMin ?? old.usedMin), usedIdeal: int(b.usedIdeal ?? old.usedIdeal),
@@ -172,7 +173,7 @@ export default async (req) => {
       let added = 0, updated = 0;
       for (const r of rows) {
         if (!str(r.name)) continue;
-        const i = items.findIndex((x) => (r.sku && x.sku && x.sku === str(r.sku)) || x.name.toLowerCase() === str(r.name).toLowerCase());
+        const i = str(r.sku) ? items.findIndex((x) => x.sku === str(r.sku)) : items.findIndex((x) => !x.sku && x.name.toLowerCase() === str(r.name).toLowerCase());
         if (i >= 0) { items[i] = cleanItem(r, items[i]); updated++; } else { items.push(cleanItem(r)); added++; }
       }
       await save(st, "items", items);

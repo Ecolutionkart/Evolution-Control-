@@ -112,9 +112,9 @@ main{max-width:1000px;margin:0 auto;padding:14px max(4vw,14px) calc(100px + env(
 .chip[aria-pressed=true]{background:var(--c);color:#06103a;border-color:var(--c)}
 .it{background:var(--card);border-radius:14px;padding:12px;margin:10px 0;border-left:5px solid var(--c)}
 .it.low{border-left-color:var(--r)}
-.it .hd{display:flex;gap:8px;align-items:baseline}
+.it .hd{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 .it .hd b{font-size:17px}
-.it .hd small{color:var(--mute)}
+.it .hd small{color:var(--mute);order:3;flex-basis:100%}
 .it .hd .ed{margin-left:auto;border:0;background:none;color:var(--c);font-weight:600;font-size:14px;min-height:36px}
 .gs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .gauge{background:var(--bg2);border-radius:10px;padding:8px 10px}
@@ -126,7 +126,7 @@ main{max-width:1000px;margin:0 auto;padding:14px max(4vw,14px) calc(100px + env(
 .bar i{display:block;height:100%;background:var(--g)}
 .gauge.low .bar i{background:var(--r)}
 .gauge .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.gauge .acts button{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:8px;min-height:38px;font-size:13px;font-weight:700;padding:0 6px}
+.gauge .acts button{white-space:nowrap;font-size:12px!important;padding:0 4px!important;border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:8px;min-height:38px;font-size:13px;font-weight:700;padding:0 6px}
 .empty{color:var(--mute);text-align:center;padding:40px 10px}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}
 .tbl th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -196,7 +196,7 @@ const T={
   low:n=>`${n} ${n===1?"item no mínimo":"itens no mínimo"} — ver recompra`,search:"Buscar peça, código ou categoria",all:"Todos",lowOnly:"No mínimo",
   newS:"Novo · venda",usedS:"Usado · equipe",min:"mín",in:"+ Entrada",sale:"Venda",wo:"Baixa",toTeam:"→ Equipe",edit:"Editar",addItem:"+ Item",
   noItems:"Nenhum item ainda. Toque em + Item para cadastrar ou importe uma planilha em Mais.",
-  item:"Item",name:"Nome",cat:"Categoria",sku:"Código",newQty:"Qtd novo",newMin:"Mínimo novo",newIdeal:"Ideal novo",newCost:"Custo (novo)",salePrice:"Preço de venda",
+  item:"Item",name:"Nome",brand:"Marca",cat:"Categoria",sku:"Código",newQty:"Qtd novo",newMin:"Mínimo novo",newIdeal:"Ideal novo",newCost:"Custo (novo)",salePrice:"Preço de venda",
   usedQty:"Qtd usado",usedMin:"Mínimo usado",usedIdeal:"Ideal usado",usedValue:"Valor unit. usado",save:"Salvar",del:"Apagar",cancel:"Cancelar",
   move:{in:"Entrada",sale:"Venda (sem invoice)",writeoff:"Baixa (quebrou / descarte)",toTeam:"Passar novo para a equipe",adjust:"Ajuste de contagem"},
   qty:"Quantidade",note:"Observação",noteHint:"Ex.: quebrou na Stars etapa 2",confirm:"Confirmar",newSide:"Novo",usedSide:"Usado",
@@ -211,7 +211,7 @@ const T={
   histT:"Histórico de movimentos",histNone:"Nenhum movimento ainda.",
   moreT:"Mais",users:"Equipe e acessos",addUser:"+ Pessoa",pin:"PIN (6 números)",role:"Acesso",disable:"Bloquear",enable:"Liberar",myPin:"Trocar meu PIN",
   settings:"Invoice",prefix:"Prefixo",nextN:"Próximo número",taxRate:"Tax (%)",company:"Empresa",contact:"Contato no invoice",
-  imp:"Importar planilha (CSV)",impHint:"Colunas: name, cat, sku, newQty, newMin, newIdeal, newCost, salePrice, usedQty, usedMin, usedIdeal, usedValue",exp:"Exportar",expItems:"Itens (CSV)",expInv:"Invoices (CSV)",
+  imp:"Importar planilha (CSV)",impHint:"Colunas: name, brand, cat, sku, newQty, newMin, newIdeal, newCost, salePrice, usedQty, usedMin, usedIdeal, usedValue",exp:"Exportar",expItems:"Itens (CSV)",expInv:"Invoices (CSV)",
   tExp:"Custos",expT:"Custos de mecânico",addExp:"+ Lançar",expNone:"Nenhum custo lançado ainda.",event:"Evento",mechanic:"Mecânico",unit:"Valor unit.",days:"Qtd",expTot:"Total de custos",byMech:"Por mecânico",byEvent:"Por evento",noEvent:"Sem evento",
   et:{diaria:"Diária",passagem:"Passagem",hotel:"Hotel",alimentacao:"Alimentação",pulseira:"Pulseira do evento"},perNight:"por noite / quarto",perRoom:"Mecânicos por quarto",rooms:n=>n+(n===1?" quarto":" quartos"),nNights:n=>n+(n===1?" noite":" noites"),expHint:"Preencha só o que teve. Qtd = dias, pessoas ou unidades.",expCsv:"Custos (CSV)",sim:"+ Simulação",simWord:"Simulação",newSim:"Nova simulação",simName:"Nome da simulação",simNameHint:"Ex.: Com Fulano",mechsT:"Mecânicos",perDayS:"/dia",addMech:"+ Mecânico",shared:"Custos de todos",perDayPerson:"por dia/pessoa",perMech:"Por mecânico",perDayT:"Dia a dia",simSaveBtn:"Salvar simulação",relaunch:"Atualizar lançamento",relaunchQ:"Substituir os custos já lançados?",dup:"Duplicar",simDelQ:"Os custos lançados continuam.",launchedP:"Lançada",launchedInfo:d=>`Lançada em ${d}. Os custos estão abaixo em Custos lançados. Se mudar algo e tocar em Atualizar lançamento, os custos desta simulação são substituídos.`,simsT:"Simulações",simsNone:"Nenhuma simulação salva.",cheapest:"mais barata",realT:"Custos lançados",simT:"Simulação por dia",from:"De",to:"Até",nMech:"Mecânicos",perDay:"por dia",perEvent:"por evento",trip:"ida e volta",perPerson:"por pessoa",day:"Dia",nDays:n=>n+(n===1?" dia":" dias"),simSave:"Lançar como custo",simBad:"Data final antes da inicial",rates:"Valores",
   saved:"Salvo",err:"Erro",offline:"Sem conexão com o servidor",teamNote:"Somente o admin vê custos, patrimônio, clientes e invoices."},
@@ -220,7 +220,7 @@ const T={
   low:n=>`${n} ${n===1?"item at minimum":"items at minimum"} — see reorder`,search:"Search part, code or category",all:"All",lowOnly:"At minimum",
   newS:"New · for sale",usedS:"Used · team",min:"min",in:"+ In",sale:"Sale",wo:"Write-off",toTeam:"→ Team",edit:"Edit",addItem:"+ Item",
   noItems:"No items yet. Tap + Item to add one or import a spreadsheet under More.",
-  item:"Item",name:"Name",cat:"Category",sku:"Code",newQty:"New qty",newMin:"New minimum",newIdeal:"New ideal",newCost:"Cost (new)",salePrice:"Sale price",
+  item:"Item",name:"Name",brand:"Brand",cat:"Category",sku:"Code",newQty:"New qty",newMin:"New minimum",newIdeal:"New ideal",newCost:"Cost (new)",salePrice:"Sale price",
   usedQty:"Used qty",usedMin:"Used minimum",usedIdeal:"Used ideal",usedValue:"Used unit value",save:"Save",del:"Delete",cancel:"Cancel",
   move:{in:"Stock in",sale:"Sale (no invoice)",writeoff:"Write-off (broken / scrapped)",toTeam:"Move new to team",adjust:"Count adjustment"},
   qty:"Quantity",note:"Note",noteHint:"e.g. broke at Stars round 2",confirm:"Confirm",newSide:"New",usedSide:"Used",
@@ -235,7 +235,7 @@ const T={
   histT:"Movement history",histNone:"No movements yet.",
   moreT:"More",users:"Team & access",addUser:"+ Person",pin:"PIN (6 digits)",role:"Access",disable:"Block",enable:"Unblock",myPin:"Change my PIN",
   settings:"Invoice",prefix:"Prefix",nextN:"Next number",taxRate:"Tax (%)",company:"Company",contact:"Contact on invoice",
-  imp:"Import spreadsheet (CSV)",impHint:"Columns: name, cat, sku, newQty, newMin, newIdeal, newCost, salePrice, usedQty, usedMin, usedIdeal, usedValue",exp:"Export",expItems:"Items (CSV)",expInv:"Invoices (CSV)",
+  imp:"Import spreadsheet (CSV)",impHint:"Columns: name, brand, cat, sku, newQty, newMin, newIdeal, newCost, salePrice, usedQty, usedMin, usedIdeal, usedValue",exp:"Export",expItems:"Items (CSV)",expInv:"Invoices (CSV)",
   tExp:"Costs",expT:"Mechanic costs",addExp:"+ Add",expNone:"No costs entered yet.",event:"Event",mechanic:"Mechanic",unit:"Unit price",days:"Qty",expTot:"Total costs",byMech:"By mechanic",byEvent:"By event",noEvent:"No event",
   et:{diaria:"Daily rate",passagem:"Flight / travel",hotel:"Hotel",alimentacao:"Meals",pulseira:"Event wristband"},perNight:"per night / room",perRoom:"Mechanics per room",rooms:n=>n+(n===1?" room":" rooms"),nNights:n=>n+(n===1?" night":" nights"),expHint:"Fill only what applies. Qty = days, people or units.",expCsv:"Costs (CSV)",sim:"+ Simulation",simWord:"Simulation",newSim:"New simulation",simName:"Simulation name",simNameHint:"e.g. With John",mechsT:"Mechanics",perDayS:"/day",addMech:"+ Mechanic",shared:"Shared costs",perDayPerson:"per day/person",perMech:"By mechanic",perDayT:"Day by day",simSaveBtn:"Save simulation",relaunch:"Update costs",relaunchQ:"Replace the costs already entered?",dup:"Duplicate",simDelQ:"Entered costs stay.",launchedP:"Entered",launchedInfo:d=>`Entered on ${d}. The costs are listed under Entered costs. If you change something and tap Update costs, the costs of this simulation are replaced.`,simsT:"Simulations",simsNone:"No saved simulations.",cheapest:"cheapest",realT:"Entered costs",simT:"Daily simulation",from:"From",to:"To",nMech:"Mechanics",perDay:"per day",perEvent:"per event",trip:"round trip",perPerson:"per person",day:"Day",nDays:n=>n+(n===1?" day":" days"),simSave:"Save as costs",simBad:"End date is before start date",rates:"Rates",
   saved:"Saved",err:"Error",offline:"Cannot reach the server",teamNote:"Only the admin sees costs, assets, customers and invoices."}
@@ -301,7 +301,7 @@ function render(){
 function vStock(){
  const x=t(),qq=q.toLowerCase();
  const cats=[...new Set(S.items.map(i=>i.cat).filter(Boolean))].sort();
- let it=S.items.filter(i=>!qq||[i.name,i.sku,i.cat].join(" ").toLowerCase().includes(qq));
+ let it=S.items.filter(i=>!qq||[i.name,i.sku,i.cat,i.brand].join(" ").toLowerCase().includes(qq));
  if(flt==="low")it=it.filter(i=>lowN(i)||lowU(i));else if(flt!=="all")it=it.filter(i=>i.cat===flt);
  it.sort((a,b)=>(lowN(b)||lowU(b))-(lowN(a)||lowU(a))||a.name.localeCompare(b.name));
  const g=(i,s)=>{const qn=s==="n"?i.newQty:i.usedQty,mn=s==="n"?i.newMin:i.usedMin,lw=s==="n"?lowN(i):lowU(i),id=ideal(i,s)||Math.max(qn,1);
@@ -311,14 +311,14 @@ function vStock(){
  return `<div class="vh"><h2>${x.tStock}</h2>${isAdmin()?`<button class="btn sm" data-act="newItem">${x.addItem}</button>`:""}</div>
  <div class="search"><input type="search" id="q" placeholder="${esc(x.search)}" value="${esc(q)}" autocomplete="off"></div>
  <div class="chips">${[["all",x.all],["low",x.lowOnly],...cats.map(c=>[c,c])].map(([k,l])=>`<button class="chip" data-f="${esc(k)}" aria-pressed="${flt===k}">${esc(l)}</button>`).join("")}</div>
- ${it.length?it.map(i=>`<div class="it ${lowN(i)||lowU(i)?"low":""}"><div class="hd"><b>${esc(i.name)}</b><small>${esc([i.cat,i.sku].filter(Boolean).join(" · "))}</small>${isAdmin()?`<button class="ed" data-edit="${i.id}">${x.edit}</button>`:""}</div>
+ ${it.length?it.map(i=>`<div class="it ${lowN(i)||lowU(i)?"low":""}"><div class="hd"><b>${esc(i.name)}</b><small>${esc([i.brand,i.cat,i.sku].filter(Boolean).join(" · "))}</small>${isAdmin()?`<button class="ed" data-edit="${i.id}">${x.edit}</button>`:""}</div>
  ${isAdmin()&&i.salePrice?`<small class="mute">${x.salePrice}: ${money(i.salePrice)}</small>`:""}<div class="gs">${g(i,"n")}${g(i,"u")}</div></div>`).join(""):`<p class="empty">${esc(S.items.length?"—":x.noItems)}</p>`}`;
 }
 function itemForm(id){
  const x=t(),i=S.items.find(y=>y.id===id)||{newQty:0,newMin:0,newIdeal:0,usedQty:0,usedMin:0,usedIdeal:0};
  const f=(k,type="number",step="1")=>`<div><label for="f_${k}">${x[k]}</label><input id="f_${k}" type="${type}" ${type==="number"?`inputmode="decimal" step="${step}" min="0"`:""} value="${esc(i[k]??"")}"></div>`;
  openSheet(`<div class="ph"><h3>${esc(i.name||x.item)}</h3><button class="x" data-act="close">×</button></div>
- ${f("name","text")}<div class="g2">${f("cat","text")}${f("sku","text")}</div>
+ ${f("name","text")}<div class="g3">${f("brand","text")}${f("cat","text")}${f("sku","text")}</div>
  <h3 style="font-size:20px;margin-top:16px;color:var(--c)">${x.newS}</h3><div class="g3">${f("newQty")}${f("newMin")}${f("newIdeal")}</div><div class="g2">${f("newCost","number","0.01")}${f("salePrice","number","0.01")}</div>
  <h3 style="font-size:20px;margin-top:16px;color:var(--c)">${x.usedS}</h3><div class="g3">${f("usedQty")}${f("usedMin")}${f("usedIdeal")}</div>${f("usedValue","number","0.01")}
  <div class="row" style="margin-top:16px"><button class="btn" data-act="saveItem" data-id="${i.id||""}">${x.save}</button>${i.id?`<button class="btn ghost" data-act="delItem" data-id="${i.id}">${x.del}</button>`:""}</div><p class="msg" id="msg"></p>`);
@@ -379,7 +379,7 @@ function drawTot(){
 }
 function pickList(term){
  const x=t(),qq=(term||"").toLowerCase();
- const it=S.items.filter(i=>i.newQty>0&&(!qq||[i.name,i.sku,i.cat].join(" ").toLowerCase().includes(qq))).slice(0,60);
+ const it=S.items.filter(i=>i.newQty>0&&(!qq||[i.name,i.sku,i.cat,i.brand].join(" ").toLowerCase().includes(qq))).slice(0,60);
  return it.map(i=>`<button data-pick="${i.id}"><span>${esc(i.name)}<br><small class="mute">${nfmt(i.newQty)} ${x.stockAvail}</small></span><span class="num">${money(i.salePrice)}</span></button>`).join("")||`<p class="mute" style="padding:10px">—</p>`;
 }
 function invView(id){
@@ -624,7 +624,7 @@ document.addEventListener("click",async ev=>{
  const btn=g.closest("[data-act]");if(!btn)return;const act=btn.dataset.act,id=btn.dataset.id;
  if(act==="close"){closeSheet();return}
  if(act==="newItem"){itemForm(null);return}
- if(act==="saveItem")return busy(btn,async()=>{const b={id:id||undefined};["name","cat","sku","newQty","newMin","newIdeal","newCost","salePrice","usedQty","usedMin","usedIdeal","usedValue"].forEach(k=>b[k]=val("f_"+k));if(!String(b.name).trim())throw new Error(x.name+"?");await api("POST","item",b);closeSheet();await refresh();toast(x.saved)});
+ if(act==="saveItem")return busy(btn,async()=>{const b={id:id||undefined};["name","brand","cat","sku","newQty","newMin","newIdeal","newCost","salePrice","usedQty","usedMin","usedIdeal","usedValue"].forEach(k=>b[k]=val("f_"+k));if(!String(b.name).trim())throw new Error(x.name+"?");await api("POST","item",b);closeSheet();await refresh();toast(x.saved)});
  if(act==="delItem"){if(!confirmInline(btn))return;return busy(btn,async()=>{await api("DELETE","item",{id});closeSheet();await refresh()})}
  if(act==="doMove")return busy(btn,async()=>{await api("POST","move",{itemId:id,side:btn.dataset.side,type:btn.dataset.type,qty:val("m_qty"),note:val("m_note")});closeSheet();await refresh();toast(x.saved)});
  if(act==="copyBuy"){try{await navigator.clipboard.writeText(buyText());btn.textContent=x.copied}catch(e){toast(buyText())}return}
@@ -658,7 +658,7 @@ document.addEventListener("click",async ev=>{
  if(act==="myPin"){openSheet(`<div class="ph"><h3>${x.myPin}</h3><button class="x" data-act="close">×</button></div><label for="p_new">${x.pin}</label><input id="p_new" inputmode="numeric" maxlength="6"><div class="row" style="margin-top:14px"><button class="btn" data-act="saveMyPin">${x.save}</button></div><p class="msg" id="msg"></p>`);return}
  if(act==="saveMyPin")return busy(btn,async()=>{await api("POST","mypin",{pin:val("p_new")});closeSheet();toast(x.saved)});
  if(act==="saveSettings")return busy(btn,async()=>{const d=await api("POST","settings",{prefix:val("s_prefix"),next:val("s_next"),taxRate:(Number(val("s_tax"))||0)/100,company:val("s_company"),contact:val("s_contact")});S.settings=d.settings;toast(x.saved)});
- if(act==="expItems"){showExport(csvOut(["name","cat","sku","newQty","newMin","newIdeal","newCost","salePrice","usedQty","usedMin","usedIdeal","usedValue"],S.items.map(i=>[i.name,i.cat,i.sku,i.newQty,i.newMin,i.newIdeal,i.newCost,i.salePrice,i.usedQty,i.usedMin,i.usedIdeal,i.usedValue])),"tkd-items.csv");return}
+ if(act==="expItems"){showExport(csvOut(["name","brand","cat","sku","newQty","newMin","newIdeal","newCost","salePrice","usedQty","usedMin","usedIdeal","usedValue"],S.items.map(i=>[i.name,i.brand,i.cat,i.sku,i.newQty,i.newMin,i.newIdeal,i.newCost,i.salePrice,i.usedQty,i.usedMin,i.usedIdeal,i.usedValue])),"tkd-items.csv");return}
  if(act==="expInv"){showExport(csvOut(["number","date","customer","subtotal","tax","total","status"],S.invoices.map(v=>[v.number,v.date,v.customer.name,v.subtotal,v.tax,v.total,v.status])),"tkd-invoices.csv");return}
 });
 function confirmInline(btn,q){if(btn.dataset.armed){return true}btn.dataset.armed="1";const o=btn.textContent;btn.textContent=(q?q+" ":"")+"✓?";btn.classList.add("red");setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=o;btn.classList.remove("red")}},4000);return false}
@@ -671,7 +671,7 @@ document.addEventListener("input",ev=>{
 });
 document.addEventListener("change",async ev=>{
  if(ev.target.id==="d_notax"){syncDraft();drawTot()}
- if(ev.target.id==="csv"&&ev.target.files[0]){const txt=await ev.target.files[0].text();const rows=parseCSV(txt);try{const d=await api("POST","import",{rows});$("impmsg").textContent=`+${d.added} / ↻${d.updated}`;await refresh()}catch(e){$("impmsg").style.color="var(--r)";$("impmsg").textContent=e.message}}
+ if(ev.target.id==="csv"&&ev.target.files[0]){const txt=await ev.target.files[0].text();const rows=parseCSV(txt);try{const d=await api("POST","import",{rows});await refresh();toast(`+${d.added} novos · ${d.updated} atualizados`)}catch(e){$("impmsg").style.color="var(--r)";$("impmsg").textContent=e.message}}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();if(!me&&/^\d$/.test(e.key)&&pin.length<6){pin+=e.key;renderLogin();if(pin.length===6)tryLogin()}if(!me&&e.key==="Backspace"){pin=pin.slice(0,-1);renderLogin()}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)refresh()});
