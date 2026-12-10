@@ -37,7 +37,7 @@ const verify = (t) => {
 
 // ---------- data ----------
 const DEF = {
-  items: [], moves: [], customers: [], invoices: [], users: [],
+  items: [], moves: [], customers: [], invoices: [], users: [], expenses: [],
   settings: { prefix: "TKD-", next: 1, taxRate: 0.07, company: "The Kart Depot", contact: "Evokartschool@gmail.com · +1 954-520-1080" }
 };
 async function load(st, k) { return (await st.get(k, { type: "json" })) ?? structuredClone(DEF[k]); }
@@ -142,9 +142,9 @@ export default async (req) => {
   try {
     // full state
     if (path === "state" && req.method === "GET") {
-      const [items, moves, customers, invoices, settings] = await Promise.all(["items", "moves", "customers", "invoices", "settings"].map((k) => load(st, k)));
+      const [items, moves, customers, invoices, settings, expenses] = await Promise.all(["items", "moves", "customers", "invoices", "settings", "expenses"].map((k) => load(st, k)));
       const users = admin ? users0.map(({ pin, ...u }) => u) : [];
-      return json(strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users }, me.role));
+      return json(strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users, expenses }, me.role));
     }
 
     // items
@@ -202,6 +202,26 @@ export default async (req) => {
       await save(st, "moves", moves);
       await alertNewLows(before, items);
       return json({ item: admin ? it : strip({ items: [it], moves: [], settings: {} }, "team").items[0] });
+    }
+
+    // event / mechanic expenses (admin only)
+    if (path === "expense" && req.method === "POST") {
+      need();
+      const ex = await load(st, "expenses");
+      const i = ex.findIndex((x) => x.id === body.id);
+      const TYPES = ["diaria", "passagem", "alimentacao", "pulseira"];
+      const qty = Math.max(1, Number(body.qty) || 1), unit = r2(Math.max(0, Number(body.unit) || 0));
+      const e = { id: i >= 0 ? ex[i].id : uid(), date: /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? body.date : new Date().toISOString().slice(0, 10),
+        event: str(body.event, 120), mechanic: str(body.mechanic, 80), type: TYPES.includes(body.type) ? body.type : "diaria",
+        qty, unit, total: r2(qty * unit), note: str(body.note, 300), user: me.name, created: i >= 0 ? ex[i].created : Date.now() };
+      if (i >= 0) ex[i] = e; else ex.push(e);
+      await save(st, "expenses", ex);
+      return json({ expense: e });
+    }
+    if (path === "expense" && req.method === "DELETE") {
+      need();
+      await save(st, "expenses", (await load(st, "expenses")).filter((x) => x.id !== body.id));
+      return json({ ok: true });
     }
 
     // customers
