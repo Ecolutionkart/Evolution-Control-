@@ -168,6 +168,17 @@ export default async (req) => {
         const u = users0.find((x) => x.name.trim().toLowerCase().split(/\s+/)[0] === nm);
         if (u) { u.role = "master"; mdone.push(nm); uch = true; }
       }
+      // the first admin (created with ADMIN_PIN, often named "Admin") is the owner -> Master too
+      if (!mdone.includes("owner")) {
+        const first = users0.filter((x) => x.role === "admin" || x.role === "master").sort((p, q) => (p.created || 0) - (q.created || 0))[0];
+        if (first) { first.role = "master"; mdone.push("owner"); uch = true; }
+      }
+      // names containing Emerson / Tito (e.g. "Admin Emerson", "Tito Edwin") also count
+      for (const nm of ["emerson", "tito"]) {
+        if (mdone.includes(nm + "2")) continue;
+        const u = users0.find((x) => x.name.toLowerCase().includes(nm));
+        if (u) { u.role = "master"; mdone.push(nm + "2"); uch = true; }
+      }
       if (uch) { await save(st, "users", users0); await st.setJSON("masterSet", mdone); }
       if (me.role === "master") {
         const ddone = (await st.get("drawSeeds", { type: "json" })) || [];
