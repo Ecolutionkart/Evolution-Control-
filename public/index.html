@@ -212,7 +212,7 @@ const T={
   moreT:"Mais",users:"Equipe e acessos",addUser:"+ Pessoa",pin:"PIN (6 números)",role:"Acesso",disable:"Bloquear",enable:"Liberar",myPin:"Trocar meu PIN",
   settings:"Invoice",prefix:"Prefixo",nextN:"Próximo número",taxRate:"Tax (%)",company:"Empresa",contact:"Contato no invoice",
   imp:"Importar planilha (CSV)",impHint:"Colunas: name, brand, cat, sku, newQty, newMin, newIdeal, newCost, salePrice, usedQty, usedMin, usedIdeal, usedValue",exp:"Exportar",expItems:"Itens (CSV)",expInv:"Invoices (CSV)",
-  tExp:"Custos",tDraw:"Saques",drawT:"Saques dos sócios",addDraw:"+ Saque",drawNone:"Nenhum saque lançado ainda.",partner:"Sócio",company:"Empresa",amount:"Valor",method:"Forma",drawTot:"Total sacado",byPartner:"Por sócio",diffP:"Diferença entre sócios",ahead:"sacou a mais",thisMonth:"Este mês",byMonth:"Por mês",drawCsv:"Saques (CSV)",bothCo:"Ambas",expT:"Custos de mecânico",addExp:"+ Lançar",expNone:"Nenhum custo lançado ainda.",event:"Evento",mechanic:"Mecânico",unit:"Valor unit.",days:"Qtd",expTot:"Total de custos",byMech:"Por mecânico",byEvent:"Por evento",noEvent:"Sem evento",
+  tExp:"Custos",tDraw:"Saques",master:"Admin Master",vsT:"Emerson x Tito",even:"Empatados",toEven:(n,v)=>`${n} pode sacar ${v} para empatar`,delBy:(n,d)=>`Excluído por ${n} · ${d}`,restore:"Restaurar",delQ:"Excluir (fica marcado)",delCount:n=>`${n} excluído${n===1?"":"s"} – fora do total`,drawT:"Saques dos sócios",addDraw:"+ Saque",drawNone:"Nenhum saque lançado ainda.",partner:"Sócio",company:"Empresa",amount:"Valor",method:"Forma",drawTot:"Total sacado",byPartner:"Por sócio",diffP:"Diferença entre sócios",ahead:"sacou a mais",thisMonth:"Este mês",byMonth:"Por mês",drawCsv:"Saques (CSV)",bothCo:"Ambas",expT:"Custos de mecânico",addExp:"+ Lançar",expNone:"Nenhum custo lançado ainda.",event:"Evento",mechanic:"Mecânico",unit:"Valor unit.",days:"Qtd",expTot:"Total de custos",byMech:"Por mecânico",byEvent:"Por evento",noEvent:"Sem evento",
   et:{diaria:"Diária",semana:"Semana (pagamento)",passagem:"Passagem",hotel:"Hotel",alimentacao:"Alimentação",pulseira:"Pulseira do evento"},perNight:"por noite / quarto",perRoom:"Mecânicos por quarto",rooms:n=>n+(n===1?" quarto":" quartos"),nNights:n=>n+(n===1?" noite":" noites"),expHint:"Preencha só o que teve. Qtd = dias, pessoas ou unidades.",expCsv:"Custos (CSV)",sim:"+ Simulação",simWord:"Simulação",newSim:"Nova simulação",simName:"Nome da simulação",simNameHint:"Ex.: Com Fulano",mechsT:"Mecânicos",payBy:"Pago por",dayW:"Dia",weekW:"Semana",perDayV:"Valor/dia",perWeekV:"Valor/semana",daysPaid:"Dias pagos",weeksPaid:"Semanas",payL:"Mecânico",perDayS:"/dia",addMech:"+ Mecânico",shared:"Custos de todos",perDayPerson:"por dia/pessoa",perMech:"Por mecânico",perDayT:"Dia a dia",simSaveBtn:"Salvar simulação",relaunch:"Atualizar lançamento",relaunchQ:"Substituir os custos já lançados?",dup:"Duplicar",simDelQ:"Os custos lançados continuam.",launchedP:"Lançada",launchedInfo:d=>`Lançada em ${d}. Os custos estão abaixo em Custos lançados. Se mudar algo e tocar em Atualizar lançamento, os custos desta simulação são substituídos.`,simsT:"Simulações",simsNone:"Nenhuma simulação salva.",cheapest:"mais barata",realT:"Custos lançados",simT:"Simulação por dia",from:"De",to:"Até",nMech:"Mecânicos",perDay:"por dia",perEvent:"por evento",trip:"ida e volta",perPerson:"por pessoa",day:"Dia",nDays:n=>n+(n===1?" dia":" dias"),simSave:"Lançar como custo",simBad:"Data final antes da inicial",rates:"Valores",
   saved:"Salvo",err:"Erro",offline:"Sem conexão com o servidor",teamNote:"Somente o admin vê custos, patrimônio, clientes e invoices."},
  en:{loc:"en-US",enter:"Enter your 6-digit PIN",bad:"Wrong PIN",logout:"Log out",admin:"Admin",team:"Team",
@@ -236,7 +236,7 @@ const T={
   moreT:"More",users:"Team & access",addUser:"+ Person",pin:"PIN (6 digits)",role:"Access",disable:"Block",enable:"Unblock",myPin:"Change my PIN",
   settings:"Invoice",prefix:"Prefix",nextN:"Next number",taxRate:"Tax (%)",company:"Company",contact:"Contact on invoice",
   imp:"Import spreadsheet (CSV)",impHint:"Columns: name, brand, cat, sku, newQty, newMin, newIdeal, newCost, salePrice, usedQty, usedMin, usedIdeal, usedValue",exp:"Export",expItems:"Items (CSV)",expInv:"Invoices (CSV)",
-  tExp:"Costs",tDraw:"Draws",drawT:"Partner draws",addDraw:"+ Draw",drawNone:"No draws entered yet.",partner:"Partner",company:"Company",amount:"Amount",method:"Method",drawTot:"Total drawn",byPartner:"By partner",diffP:"Difference between partners",ahead:"drew more",thisMonth:"This month",byMonth:"By month",drawCsv:"Draws (CSV)",bothCo:"Both",expT:"Mechanic costs",addExp:"+ Add",expNone:"No costs entered yet.",event:"Event",mechanic:"Mechanic",unit:"Unit price",days:"Qty",expTot:"Total costs",byMech:"By mechanic",byEvent:"By event",noEvent:"No event",
+  tExp:"Costs",tDraw:"Draws",master:"Admin Master",vsT:"Emerson x Tito",even:"Even",toEven:(n,v)=>`${n} can draw ${v} to even out`,delBy:(n,d)=>`Deleted by ${n} · ${d}`,restore:"Restore",delQ:"Delete (stays marked)",delCount:n=>`${n} deleted – out of totals`,drawT:"Partner draws",addDraw:"+ Draw",drawNone:"No draws entered yet.",partner:"Partner",company:"Company",amount:"Amount",method:"Method",drawTot:"Total drawn",byPartner:"By partner",diffP:"Difference between partners",ahead:"drew more",thisMonth:"This month",byMonth:"By month",drawCsv:"Draws (CSV)",bothCo:"Both",expT:"Mechanic costs",addExp:"+ Add",expNone:"No costs entered yet.",event:"Event",mechanic:"Mechanic",unit:"Unit price",days:"Qty",expTot:"Total costs",byMech:"By mechanic",byEvent:"By event",noEvent:"No event",
   et:{diaria:"Daily rate",semana:"Weekly pay",passagem:"Flight / travel",hotel:"Hotel",alimentacao:"Meals",pulseira:"Event wristband"},perNight:"per night / room",perRoom:"Mechanics per room",rooms:n=>n+(n===1?" room":" rooms"),nNights:n=>n+(n===1?" night":" nights"),expHint:"Fill only what applies. Qty = days, people or units.",expCsv:"Costs (CSV)",sim:"+ Simulation",simWord:"Simulation",newSim:"New simulation",simName:"Simulation name",simNameHint:"e.g. With John",mechsT:"Mechanics",payBy:"Paid by",dayW:"Day",weekW:"Week",perDayV:"Rate/day",perWeekV:"Rate/week",daysPaid:"Days paid",weeksPaid:"Weeks",payL:"Mechanic",perDayS:"/day",addMech:"+ Mechanic",shared:"Shared costs",perDayPerson:"per day/person",perMech:"By mechanic",perDayT:"Day by day",simSaveBtn:"Save simulation",relaunch:"Update costs",relaunchQ:"Replace the costs already entered?",dup:"Duplicate",simDelQ:"Entered costs stay.",launchedP:"Entered",launchedInfo:d=>`Entered on ${d}. The costs are listed under Entered costs. If you change something and tap Update costs, the costs of this simulation are replaced.`,simsT:"Simulations",simsNone:"No saved simulations.",cheapest:"cheapest",realT:"Entered costs",simT:"Daily simulation",from:"From",to:"To",nMech:"Mechanics",perDay:"per day",perEvent:"per event",trip:"round trip",perPerson:"per person",day:"Day",nDays:n=>n+(n===1?" day":" days"),simSave:"Save as costs",simBad:"End date is before start date",rates:"Rates",
   saved:"Saved",err:"Error",offline:"Cannot reach the server",teamNote:"Only the admin sees costs, assets, customers and invoices."}
 };
@@ -247,7 +247,10 @@ const t=()=>T[L];
 const money=n=>new Intl.NumberFormat(t().loc,{style:"currency",currency:"USD"}).format(n||0);
 const nfmt=n=>new Intl.NumberFormat(t().loc).format(n||0);
 const dfmt=d=>new Intl.DateTimeFormat(t().loc,{day:"2-digit",month:"short",year:"numeric"}).format(typeof d==="string"?new Date(d+"T12:00:00"):new Date(d));
-const isAdmin=()=>me&&me.role==="admin";
+const isAdmin=()=>me&&(me.role==="admin"||me.role==="master");
+const isMaster=()=>me&&me.role==="master";
+const roleL=r=>r==="master"?t().master:r==="admin"?t().admin:t().team;
+const PARTNERS=["Emerson","Tito"];
 const lowN=i=>i.newMin>0&&i.newQty<=i.newMin, lowU=i=>i.usedMin>0&&i.usedQty<=i.usedMin;
 const ideal=(i,s)=>s==="n"?(i.newIdeal||i.newMin*2):(i.usedIdeal||i.usedMin*2);
 
@@ -278,15 +281,15 @@ function logout(){tok=null;me=null;ls.del("tkdc-token");ls.del("tkdc-user");$("a
 
 /* ---------- app ---------- */
 const ICON={stock:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',buy:'<path d="M3 4h2l2.5 11h11L21 7H6.2 M9 20a1 1 0 1 0 0 .1 M18 20a1 1 0 1 0 0 .1"/>',inv:'<path d="M6 2h9l4 4v16H6z M14 2v5h5 M9 12h7 M9 16h7"/>',cust:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c1-4 4-6 8-6s7 2 8 6"/>',val:'<path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/>',more:'<path d="M5 12h.1 M12 12h.1 M19 12h.1"/>',exp:'<path d="M2 7h20v12H2z M2 11h20 M6 15h4"/>',draw:'<path d="M12 2v20 M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',hist:'<path d="M12 7v5l3 3 M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5"/>'};
-const tabsFor=()=>isAdmin()?[["stock",t().tStock],["buy",t().tBuy],["inv",t().tInv],["cust",t().tCust],["exp",t().tExp],["draw",t().tDraw],["val",t().tVal],["more",t().tMore]]:[["stock",t().tStock],["buy",t().tBuy],["hist",t().tHist],["more",t().tMore]];
+const tabsFor=()=>isAdmin()?[["stock",t().tStock],["buy",t().tBuy],["inv",t().tInv],["cust",t().tCust],["exp",t().tExp],...(isMaster()?[["draw",t().tDraw]]:[]),["val",t().tVal],["more",t().tMore]]:[["stock",t().tStock],["buy",t().tBuy],["hist",t().tHist],["more",t().tMore]];
 async function boot(){
  $("login").classList.add("hide");$("app").classList.remove("hide");
- $("uname").textContent=me.name;$("urole").textContent=isAdmin()?t().admin:t().team;$("logout").textContent=t().logout;
+ $("uname").textContent=me.name;$("urole").textContent=roleL(me.role);$("logout").textContent=t().logout;
  if(!tabsFor().some(x=>x[0]===view))view="stock";
  await refresh();
 }
 async function refresh(){
- try{const d=await api("GET","state");S={items:[],moves:[],customers:[],invoices:[],users:[],expenses:[],sims:[],draws:[],settings:{},...d}}catch(e){if(!tok)return;toast(e.message)}
+ try{const d=await api("GET","state");S={items:[],moves:[],customers:[],invoices:[],users:[],expenses:[],sims:[],draws:[],settings:{},...d};if(d.me&&me&&(d.me.role!==me.role||d.me.name!==me.name)){me={...me,...d.me};ls.set("tkdc-user",me);$("uname").textContent=me.name;$("urole").textContent=roleL(me.role);if(!tabsFor().some(x=>x[0]===view))view="stock"}}catch(e){if(!tok)return;toast(e.message)}
  render();
 }
 function render(){
@@ -554,42 +557,48 @@ async function simPersist(){
 
 /* assets */
 
-/* partner draws (admin only) */
+/* partner draws (Admin Master only) */
 const COS=["TKD","Evolution"];
 let drawF="all";
 function vDraw(){
  const x=t(),all=S.draws||[];
  const months=[...new Set(all.map(d=>d.date.slice(0,7)))].sort().reverse();
  const mName=m=>new Intl.DateTimeFormat(x.loc,{month:"short",year:"numeric"}).format(new Date(m+"-15T12:00:00"));
- const list=all.filter(d=>drawF==="all"||d.date.startsWith(drawF)).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+ const inF=all.filter(d=>drawF==="all"||d.date.startsWith(drawF));
+ const list=inF.filter(d=>!d.deleted),gone=inF.filter(d=>d.deleted);
  const sum=a=>a.reduce((s,d)=>s+d.amount,0);
- const byP={};list.forEach(d=>{const k=d.partner||"—";byP[k]=(byP[k]||0)+d.amount});
- const ps=Object.entries(byP).sort((a,b)=>b[1]-a[1]);
- const cm=today().slice(0,7),mon=all.filter(d=>d.date.startsWith(cm));
- const diff=ps.length===2?`<div class="card"><h3 style="font-size:22px;margin-bottom:6px">${x.diffP}</h3><p style="margin:0"><b>${esc(ps[0][0])}</b> ${x.ahead}: <b class="num" style="color:var(--y)">${money(ps[0][1]-ps[1][1])}</b></p></div>`:"";
- const byM={};list.forEach(d=>{(byM[d.date.slice(0,7)]=byM[d.date.slice(0,7)]||[]).push(d)});
+ const pt={};PARTNERS.forEach(p=>pt[p]=0);list.forEach(d=>{const k=d.partner||"—";pt[k]=(pt[k]||0)+d.amount});
+ const [a,b]=PARTNERS,va=pt[a],vb=pt[b],mx=Math.max(1,va,vb),dif=Math.abs(va-vb);
+ const vs=`<div class="card"><h3 style="font-size:22px;margin-bottom:8px">${x.vsT}</h3>${PARTNERS.map(p=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><b>${p}</b><b class="num">${money(pt[p])}</b></div><div class="bar" style="margin:4px 0"><i style="width:${Math.round(pt[p]/mx*100)}%;background:${p===a?"var(--y)":"var(--c)"}"></i></div></div>`).join("")}
+ <p style="margin:10px 0 0;font-weight:700">${dif<0.005?x.even:x.toEven(va<vb?a:b,`<span class="num" style="color:var(--y)">${money(dif)}</span>`)}</p></div>`;
+ const others=Object.entries(pt).filter(([k])=>!PARTNERS.includes(k));
+ const cm=today().slice(0,7),mon=all.filter(d=>!d.deleted&&d.date.startsWith(cm));
+ const byM={};[...list,...gone].sort((p,q)=>(p.deleted?1:0)-(q.deleted?1:0)||q.date.localeCompare(p.date)||q.created-p.created).forEach(d=>{(byM[d.date.slice(0,7)]=byM[d.date.slice(0,7)]||[]).push(d)});
+ const ms=Object.keys(byM).sort().reverse();
+ const li=d=>`<button class="li" data-draw="${d.id}"${d.deleted?` style="opacity:.35"`:""}><div class="m"><b${d.deleted?` style="text-decoration:line-through"`:""}>${esc(d.partner||"—")}${d.note?" · "+esc(d.note):""}</b><small>${d.deleted?esc(x.delBy(d.deletedBy||"—",dfmt(d.deletedAt))):`${dfmt(d.date)}${d.company?" · "+esc(d.company):""}${d.method?" · "+esc(d.method):""}`}</small></div><span class="num" style="font-weight:700${d.deleted?";text-decoration:line-through":""}">${money(d.amount)}</span></button>`;
  return `<div class="vh"><h2>${x.drawT}</h2><button class="btn sm" data-act="newDraw">${x.addDraw}</button></div>
  ${all.length?`<div class="chips">${[["all",x.all],...months.map(m=>[m,mName(m)])].map(([k,l])=>`<button class="chip" data-df="${k}" aria-pressed="${drawF===k}">${esc(l)}</button>`).join("")}</div>
- <div class="kpis"><div class="kpi big"><span>${x.drawTot}</span><b class="num">${money(sum(list))}</b></div>${ps.map(([k,v])=>`<div class="kpi"><span>${esc(k)}</span><b class="num">${money(v)}</b></div>`).join("")}${drawF==="all"?`<div class="kpi"><span>${x.thisMonth}</span><b class="num">${money(sum(mon))}</b></div>`:""}${COS.map(c=>`<div class="kpi"><span>${c}</span><b class="num">${money(sum(list.filter(d=>d.company===c)))}</b></div>`).join("")}</div>
- ${diff}
- ${Object.entries(byM).map(([m,rows])=>`<h3 style="font-size:22px;margin:16px 0 6px;color:var(--c)">${esc(mName(m))} <span class="num" style="color:var(--y);font-size:18px">· ${money(sum(rows))}</span></h3><div class="list">${rows.map(d=>`<button class="li" data-draw="${d.id}"><div class="m"><b>${esc(d.partner||"—")}${d.company?" · "+esc(d.company):""}</b><small>${dfmt(d.date)}${d.method?" · "+esc(d.method):""}${d.note?" · "+esc(d.note):""}</small></div><span class="num" style="font-weight:700">${money(d.amount)}</span></button>`).join("")}</div>`).join("")}
+ ${vs}
+ <div class="kpis"><div class="kpi big"><span>${x.drawTot}</span><b class="num">${money(sum(list))}</b></div>${others.map(([k,v])=>`<div class="kpi"><span>${esc(k)}</span><b class="num">${money(v)}</b></div>`).join("")}${drawF==="all"?`<div class="kpi"><span>${x.thisMonth}</span><b class="num">${money(sum(mon))}</b></div>`:""}${COS.map(c=>`<div class="kpi"><span>${c}</span><b class="num">${money(sum(list.filter(d=>d.company===c)))}</b></div>`).join("")}</div>
+ ${gone.length?`<p class="mute" style="margin:4px 0 0">${x.delCount(gone.length)}: <span class="num">${money(sum(gone))}</span></p>`:""}
+ ${ms.map(m=>{const rows=byM[m];return `<h3 style="font-size:22px;margin:16px 0 6px;color:var(--c)">${esc(mName(m))} <span class="num" style="color:var(--y);font-size:18px">· ${money(sum(rows.filter(d=>!d.deleted)))}</span></h3><div class="list">${rows.map(li).join("")}</div>`}).join("")}
  <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="drawCsv">${x.drawCsv}</button></div>`
  :`<p class="empty">${x.drawNone}</p>`}`;
 }
 function drawForm(id){
  const x=t(),d=(S.draws||[]).find(y=>y.id===id);
  const last=[...(S.draws||[])].sort((a,b)=>b.created-a.created)[0]||{};
- const names=[...new Set([...(S.draws||[]).map(v=>v.partner),...S.users.filter(u=>u.role==="admin").map(u=>u.name)].filter(Boolean))];
  const meths=[...new Set(["Zelle","Transfer","Cash","Check",...(S.draws||[]).map(v=>v.method)].filter(Boolean))];
- const co=d?d.company:(last.company||"");
+ const co=d?d.company:(last.company||""),pa=d?d.partner:(PARTNERS.find(p=>me.name.toLowerCase().startsWith(p.toLowerCase()))||PARTNERS[0]);
  openSheet(`<div class="ph"><h3>${d?x.drawT:x.addDraw.replace("+ ","")}</h3><button class="x" data-act="close">×</button></div>
- <datalist id="dl_pa">${names.map(v=>`<option value="${esc(v)}">`).join("")}</datalist><datalist id="dl_mt">${meths.map(v=>`<option value="${esc(v)}">`).join("")}</datalist>
+ ${d&&d.deleted?`<p style="color:var(--r);font-weight:700;margin:0 0 6px">${esc(x.delBy(d.deletedBy||"—",dfmt(d.deletedAt)))}</p>`:""}
+ <datalist id="dl_mt">${meths.map(v=>`<option value="${esc(v)}">`).join("")}</datalist>
+ <label>${x.partner}</label><div class="seg" id="w_pa">${[...new Set([...PARTNERS,pa])].map(p=>`<button data-p="${esc(p)}" aria-pressed="${pa===p}">${esc(p)}</button>`).join("")}</div>
  <div class="g2"><div><label for="w_date">${x.date}</label><input id="w_date" type="date" value="${d?d.date:today()}"></div><div><label for="w_amt">${x.amount}</label><input id="w_amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="$" value="${d?d.amount:""}"></div></div>
- <label for="w_p">${x.partner}</label><input id="w_p" list="dl_pa" autocomplete="off" value="${esc(d?d.partner:"")}">
+ <label for="w_n">${x.note}</label><input id="w_n" value="${esc(d?d.note:"")}">
  <label>${x.company}</label><div class="seg" id="w_co">${[...COS,""].map(c=>`<button data-c="${c}" aria-pressed="${co===c}">${c||x.bothCo}</button>`).join("")}</div>
  <label for="w_m">${x.method}</label><input id="w_m" list="dl_mt" autocomplete="off" value="${esc(d?d.method:(last.method||""))}">
- <label for="w_n">${x.note}</label><input id="w_n" value="${esc(d?d.note:"")}">
- <div class="row" style="margin-top:14px"><button class="btn" data-act="saveDraw"${d?` data-id="${d.id}"`:""}>${x.save}</button>${d?`<button class="btn ghost" data-act="delDraw" data-id="${d.id}">${x.del}</button>`:""}</div><p class="msg" id="msg"></p>`);
+ <div class="row" style="margin-top:14px"><button class="btn" data-act="saveDraw"${d?` data-id="${d.id}"`:""}>${x.save}</button>${d?(d.deleted?`<button class="btn ghost" data-act="restoreDraw" data-id="${d.id}">${x.restore}</button>`:`<button class="btn ghost" data-act="delDraw" data-id="${d.id}">${x.delQ}</button>`):""}</div><p class="msg" id="msg"></p>`);
 }
 function vVal(){
  const x=t(),it=S.items;
@@ -614,7 +623,7 @@ function vMore(){
  if(!isAdmin())return `<div class="vh"><h2>${x.moreT}</h2>${lang}</div><div class="card"><button class="btn ghost" data-act="myPin">${x.myPin}</button><p class="mute" style="margin-bottom:0">${x.teamNote}</p></div>`;
  return `<div class="vh"><h2>${x.moreT}</h2>${lang}</div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="font-size:22px">${x.users}</h3><button class="btn sm" data-act="newUser">${x.addUser}</button></div>
- ${S.users.map(u=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;margin-top:8px"><span><b>${esc(u.name)}</b> <span class="mute">· ${u.role==="admin"?x.admin:x.team}${u.disabled?" · 🔒":""}</span></span>${u.id!==me.id?`<span class="row"><button class="btn ghost sm" data-act="editUser" data-id="${u.id}">${x.edit}</button></span>`:`<button class="btn ghost sm" data-act="myPin">${x.myPin}</button>`}</div>`).join("")}</div>
+ ${S.users.map(u=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;margin-top:8px"><span><b>${esc(u.name)}</b> <span class="mute">· ${roleL(u.role)}${u.disabled?" · 🔒":""}</span></span>${u.id!==me.id&&(isMaster()||u.role!=="master")?`<span class="row"><button class="btn ghost sm" data-act="editUser" data-id="${u.id}">${x.edit}</button></span>`:`<button class="btn ghost sm" data-act="myPin">${x.myPin}</button>`}</div>`).join("")}</div>
  <div class="card"><h3 style="font-size:22px">${x.settings}</h3><div class="g3"><div><label for="s_prefix">${x.prefix}</label><input id="s_prefix" value="${esc(s.prefix||"TKD-")}"></div><div><label for="s_next">${x.nextN}</label><input id="s_next" type="number" min="1" value="${s.next||1}"></div><div><label for="s_tax">${x.taxRate}</label><input id="s_tax" type="number" step="0.01" min="0" value="${Math.round((s.taxRate??0.07)*10000)/100}"></div></div>
  <label for="s_company">${x.company}</label><input id="s_company" value="${esc(s.company||"")}"><label for="s_contact">${x.contact}</label><input id="s_contact" value="${esc(s.contact||"")}">
  <div class="row" style="margin-top:12px"><button class="btn sm" data-act="saveSettings">${x.save}</button></div></div>
@@ -626,7 +635,7 @@ function userForm(id){
  openSheet(`<div class="ph"><h3>${esc(u.name||x.addUser.replace("+ ",""))}</h3><button class="x" data-act="close">×</button></div>
  <label for="u_name">${x.name}</label><input id="u_name" value="${esc(u.name||"")}">
  <label for="u_pin">${x.pin}</label><input id="u_pin" inputmode="numeric" maxlength="6" pattern="\\d{6}" placeholder="${id?"••••••":""}">
- <label>${x.role}</label><div class="seg" id="u_role">${["team","admin"].map(r=>`<button data-r="${r}" aria-pressed="${u.role===r}">${r==="admin"?x.admin:x.team}</button>`).join("")}</div>
+ <label>${x.role}</label><div class="seg" id="u_role">${(isMaster()?["team","admin","master"]:["team","admin"]).map(r=>`<button data-r="${r}" aria-pressed="${u.role===r}">${roleL(r)}</button>`).join("")}</div>
  <div class="row" style="margin-top:14px"><button class="btn" data-act="saveUser" data-id="${u.id||""}">${x.save}</button>${u.id?`<button class="btn ghost" data-act="toggleUser" data-id="${u.id}">${u.disabled?x.enable:x.disable}</button>`:""}</div><p class="msg" id="msg"></p>`);
 }
 
@@ -651,13 +660,14 @@ function showExport(txt,name){
 document.addEventListener("click",async ev=>{
  const g=ev.target,x=t();
  const k=g.closest("[data-k]");if(k&&$("pad").contains(k)){if(k.dataset.k==="⌫")pin=pin.slice(0,-1);else if(pin.length<6)pin+=k.dataset.k;renderLogin();if(pin.length===6)tryLogin();return}
- const lb=g.closest("[data-l]");if(lb){L=lb.dataset.l;ls.set("tkdc-lang",L);document.documentElement.lang=L;if(me){$("urole").textContent=isAdmin()?t().admin:t().team;$("logout").textContent=t().logout;render()}else renderLogin();return}
+ const lb=g.closest("[data-l]");if(lb){L=lb.dataset.l;ls.set("tkdc-lang",L);document.documentElement.lang=L;if(me){$("urole").textContent=roleL(me.role);$("logout").textContent=t().logout;render()}else renderLogin();return}
  if(g.closest("#logout")){logout();return}
  if(g.closest("#lowbar")){view="buy";ls.set("tkdc-view",view);render();return}
  const tb=g.closest("[data-v]");if(tb){view=tb.dataset.v;ls.set("tkdc-view",view);render();scrollTo(0,0);return}
  if(g.id==="sheet"){closeSheet();return}
  const df=g.closest("[data-df]");if(df){drawF=df.dataset.df;render();return}
  const dw=g.closest("[data-draw]");if(dw){drawForm(dw.dataset.draw);return}
+ const wp=g.closest("#w_pa [data-p]");if(wp){document.querySelectorAll("#w_pa [data-p]").forEach(b=>b.setAttribute("aria-pressed",b===wp));return}
  const wc=g.closest("#w_co [data-c]");if(wc){document.querySelectorAll("#w_co [data-c]").forEach(b=>b.setAttribute("aria-pressed",b===wc));return}
  const ef=g.closest("[data-ef]");if(ef){expF=ef.dataset.ef;render();return}
  const sm=g.closest("[data-sim]");if(sm){simForm(sm.dataset.sim);return}
@@ -689,9 +699,10 @@ document.addEventListener("click",async ev=>{
  if(act==="print"){const v=S.invoices.find(y=>y.id===id);$("printArea").innerHTML=invHTML(v);$("printArea").classList.remove("hide");try{window.print()}catch(e){}setTimeout(()=>$("printArea").classList.add("hide"),500);return}
  if(act==="newExp"){expForm(null);return}
  if(act==="newDraw"){drawForm(null);return}
- if(act==="saveDraw")return busy(btn,async()=>{const amt=Number(val("w_amt"))||0;if(amt<=0)throw new Error(x.amount+"?");if(!val("w_p").trim())throw new Error(x.partner+"?");const c=document.querySelector("#w_co [aria-pressed=true]");await api("POST","draw",{id:id||undefined,date:val("w_date"),amount:amt,partner:val("w_p"),company:c?c.dataset.c:"",method:val("w_m"),note:val("w_n")});closeSheet();await refresh();toast(x.saved)})
+ if(act==="saveDraw")return busy(btn,async()=>{const amt=Number(val("w_amt"))||0;if(amt<=0)throw new Error(x.amount+"?");const pp=document.querySelector("#w_pa [aria-pressed=true]");if(!pp)throw new Error(x.partner+"?");const c=document.querySelector("#w_co [aria-pressed=true]");await api("POST","draw",{id:id||undefined,date:val("w_date"),amount:amt,partner:pp.dataset.p,company:c?c.dataset.c:"",method:val("w_m"),note:val("w_n")});closeSheet();await refresh();toast(x.saved)})
  if(act==="delDraw"){if(!confirmInline(btn))return;return busy(btn,async()=>{await api("DELETE","draw",{id});closeSheet();await refresh()})}
- if(act==="drawCsv"){showExport(csvOut(["date","partner","company","amount","method","note"],[...(S.draws||[])].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>[d.date,d.partner,d.company,d.amount,d.method,d.note])),"saques.csv");return}
+ if(act==="restoreDraw")return busy(btn,async()=>{await api("POST","draw/restore",{id});closeSheet();await refresh()})
+ if(act==="drawCsv"){showExport(csvOut(["date","partner","note","amount","company","method","deleted"],[...(S.draws||[])].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>[d.date,d.partner,d.note,d.amount,d.company,d.method,d.deleted?"yes "+(d.deletedBy||""):""])),"saques.csv");return}
  if(act==="simExp"){simForm(null);return}
  if(act==="simSaveOnly")return busy(btn,async()=>{await simPersist();await refresh();drawSim();toast(x.saved)});
  if(act==="simLaunch"){if(simD.launched&&!confirmInline(btn,x.relaunchQ))return;return busy(btn,async()=>{const M=await simPersist();const rows=simRows(simD,M);if(!rows.length)throw new Error(x.unit+"?");await api("POST","sim/launch",{id:simD.id,rows});await refresh();closeSheet();toast(x.saved)})}

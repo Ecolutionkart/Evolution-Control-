@@ -1,0 +1,20 @@
+// Partner draws entered by Claude from statements. Each batch is applied once (ids are stable).
+const P = "2026-12-13"; // pending on the statement (photo of 12/14)
+const rows = [
+  [P, 14.07, "PUBLIX #707", 1], [P, 35.66, "PUBLIX #1194", 1], [P, 40.91, "KISSIMMEE MEAT PRODUC", 1], [P, 12.48, "WAWA 5155", 1],
+  [P, 49.56, "PUBLIX #1194", 1], [P, 12.03, "CULVERS OF KISSIMMEE", 1], [P, 33.98, "WAWA 5155", 1], [P, 8.46, "WAWA 5155", 1],
+  [P, 29.59, "PAPA JOHN'S #913", 1], [P, 13.79, "CHIPOTLE 2353", 1],
+  ["2026-12-10", 36.53, "NAPA PARTS KISSIMMEE"], ["2026-12-10", 34.37, "HARBOR FREIGHT TOOLS 5"],
+  ["2026-12-09", 40.29, "AUTOZONE #1234"], ["2026-12-09", 135.99, "AUTOZONE #1234"],
+  ["2026-12-08", 155.24, "PUBLIX #1194"], ["2026-12-08", 69.6, "BRAVO SUPERMARKET"],
+  ["2026-12-03", 90, "SQ *AMR MOTORPLEX"], ["2026-12-02", 82, "MEDPLUS RX PHARMACY"], ["2026-12-01", 4.2, "Google Workspace_theka"],
+  ["2026-11-30", 80.08, "PUBLIX #1194"], ["2026-11-30", 6.12, "MCDONALD'S M7171 OF"], ["2026-11-30", 21.48, "MCDONALD'S M7171 OF"],
+  ["2026-11-27", 3.56, "SEDANOS #40"], ["2026-11-27", 28.55, "PUBLIX #1194"], ["2026-11-27", 9.99, "APPLE.COM/BILL"],
+  ["2026-11-26", 25.8, "HONK PARKING"], ["2026-11-26", 217.87, "GEICO *AUTO"], ["2026-11-26", 17.94, "BUC-EE'S #0047"], ["2026-11-26", 38.91, "BUC-EE'S #0047"],
+  ["2026-11-25", 49.99, "WAWA 5155"], ["2026-11-23", 68.31, "PUBLIX #1194"], ["2026-11-23", 30.13, "BRAVO SUPERMARKET"],
+];
+export default [
+  { id: "2026-12-14-tito-6718", rows: rows.map(([date, amount, note, pend], i) => ({
+    id: "tito6718-" + String(i + 1).padStart(2, "0"), date, amount, partner: "Tito", company: "", method: "Cartão 6718" + (pend ? " · pendente" : ""), note,
+  })) },
+];

@@ -2,6 +2,7 @@
 import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 import SEEDS from "./seeds.mjs";
+import DRAW_SEEDS from "./drawseeds.mjs";
 
 export const config = { path: "/api/*" };
 
@@ -91,7 +92,8 @@ function cleanItem(b, old = {}) {
 }
 
 function strip(state, role) {
-  if (role === "admin") return state;
+  if (role === "master") return state;
+  if (role === "admin") { const { draws, ...rest } = state; return { ...rest, users: (state.users || []) }; }
   const items = state.items.map(({ newCost, usedValue, ...r }) => r);
   return { items, moves: state.moves.slice(-300), settings: { company: state.settings.company } };
 }
@@ -138,8 +140,10 @@ export default async (req) => {
   const users0 = await load(st, "users");
   const me = users0.find((x) => x.id === auth.uid && !x.disabled);
   if (!me) return err("Usuário sem acesso", 401);
-  const admin = me.role === "admin";
+  const master = me.role === "master";
+  const admin = master || me.role === "admin";
   const need = () => { if (!admin) throw Object.assign(new Error("Somente admin"), { code: 403 }); };
+  const needMaster = () => { if (!master) throw Object.assign(new Error("Somente Admin Master"), { code: 403 }); };
 
   try {
     // full state
@@ -156,9 +160,29 @@ export default async (req) => {
         await save(st, "items", its);
         await st.setJSON("seeds", [...done, ...todo.map((b) => b.id)]);
       }
+      // one-time: Emerson and Tito become Admin Master (keep their PINs)
+      const mdone = (await st.get("masterSet", { type: "json" })) || [];
+      let uch = false;
+      for (const nm of ["emerson", "tito"]) {
+        if (mdone.includes(nm)) continue;
+        const u = users0.find((x) => x.name.trim().toLowerCase().split(/\s+/)[0] === nm);
+        if (u) { u.role = "master"; mdone.push(nm); uch = true; }
+      }
+      if (uch) { await save(st, "users", users0); await st.setJSON("masterSet", mdone); }
+      if (me.role === "master") {
+        const ddone = (await st.get("drawSeeds", { type: "json" })) || [];
+        const dtodo = DRAW_SEEDS.filter((b) => !ddone.includes(b.id));
+        if (dtodo.length) {
+          const dr = await load(st, "draws");
+          for (const b of dtodo) for (const r of b.rows) if (!dr.some((x) => x.id === r.id)) dr.push({ ...r, user: "Claude", created: Date.now() });
+          await save(st, "draws", dr);
+          await st.setJSON("drawSeeds", [...ddone, ...dtodo.map((b) => b.id)]);
+        }
+      }
       const [items, moves, customers, invoices, settings, expenses, sims, draws] = await Promise.all(["items", "moves", "customers", "invoices", "settings", "expenses", "sims", "draws"].map((k) => load(st, k)));
       const users = admin ? users0.map(({ pin, ...u }) => u) : [];
-      return json(strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users, expenses, sims, draws }, me.role));
+      const out = strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users, expenses, sims, draws: me.role === "master" ? draws : [] }, me.role);
+      return json({ ...out, me: { id: me.id, name: me.name, role: me.role } });
     }
 
     // items
@@ -276,23 +300,39 @@ export default async (req) => {
       return json({ ok: true });
     }
 
-    // partner draws (admin only)
+    // partner draws (Admin Master only)
     if (path === "draw" && req.method === "POST") {
-      need();
+      needMaster();
       const dr = await load(st, "draws");
       const i = dr.findIndex((x) => x.id === body.id);
       const amount = r2(Math.max(0, Number(body.amount) || 0));
       if (!amount) return err("Valor inválido", 400);
-      const d = { id: i >= 0 ? dr[i].id : uid(), date: /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? body.date : new Date().toISOString().slice(0, 10),
+      const old = i >= 0 ? dr[i] : {};
+      const d = { id: i >= 0 ? old.id : uid(), date: /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? body.date : new Date().toISOString().slice(0, 10),
         partner: str(body.partner, 80), company: ["TKD", "Evolution"].includes(body.company) ? body.company : "", amount,
-        method: str(body.method, 40), note: str(body.note, 300), user: me.name, created: i >= 0 ? dr[i].created : Date.now() };
+        method: str(body.method, 40), note: str(body.note, 300), user: old.user || me.name, created: old.created || Date.now(),
+        deleted: !!old.deleted, deletedBy: old.deletedBy || "", deletedAt: old.deletedAt || 0 };
       if (i >= 0) dr[i] = d; else dr.push(d);
       await save(st, "draws", dr);
       return json({ draw: d });
     }
+    // delete = mark as deleted (stays visible, out of totals); restore undoes it
     if (path === "draw" && req.method === "DELETE") {
-      need();
-      await save(st, "draws", (await load(st, "draws")).filter((x) => x.id !== body.id));
+      needMaster();
+      const dr = await load(st, "draws");
+      const d = dr.find((x) => x.id === body.id);
+      if (!d) return err("Saque não encontrado", 404);
+      d.deleted = true; d.deletedBy = me.name; d.deletedAt = Date.now();
+      await save(st, "draws", dr);
+      return json({ ok: true });
+    }
+    if (path === "draw/restore" && req.method === "POST") {
+      needMaster();
+      const dr = await load(st, "draws");
+      const d = dr.find((x) => x.id === body.id);
+      if (!d) return err("Saque não encontrado", 404);
+      d.deleted = false; d.restoredBy = me.name; d.restoredAt = Date.now();
+      await save(st, "draws", dr);
       return json({ ok: true });
     }
 
@@ -377,14 +417,15 @@ export default async (req) => {
       if (body.id) {
         const u = users.find((x) => x.id === body.id);
         if (!u) return err("Usuário não encontrado", 404);
+        if (u.role === "master" && !master) return err("Somente Admin Master pode alterar outro Master", 403);
         if (body.name) u.name = str(body.name, 60);
-        if (body.role && u.id !== me.id) u.role = body.role === "admin" ? "admin" : "team";
+        if (body.role && u.id !== me.id) u.role = body.role === "master" && master ? "master" : body.role === "admin" || body.role === "master" ? "admin" : "team";
         if (typeof body.disabled === "boolean" && u.id !== me.id) u.disabled = body.disabled;
         if (pin) { if (!/^\d{6}$/.test(pin)) return err("PIN deve ter 6 números"); if (users.some((x) => x.id !== u.id && checkPin(pin, x.pin))) return err("PIN já usado"); u.pin = hashPin(pin); }
       } else {
         if (!/^\d{6}$/.test(pin)) return err("PIN deve ter 6 números");
         if (users.some((x) => checkPin(pin, x.pin))) return err("PIN já usado");
-        users.push({ id: uid(), name: str(body.name, 60) || "Equipe", role: body.role === "admin" ? "admin" : "team", pin: hashPin(pin), created: Date.now() });
+        users.push({ id: uid(), name: str(body.name, 60) || "Equipe", role: body.role === "master" && master ? "master" : body.role === "admin" || body.role === "master" ? "admin" : "team", pin: hashPin(pin), created: Date.now() });
       }
       await save(st, "users", users);
       return json({ users: users.map(({ pin, ...u }) => u) });
