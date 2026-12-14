@@ -38,7 +38,7 @@ const verify = (t) => {
 
 // ---------- data ----------
 const DEF = {
-  items: [], moves: [], customers: [], invoices: [], users: [], expenses: [], sims: [],
+  items: [], moves: [], customers: [], invoices: [], users: [], expenses: [], sims: [], draws: [],
   settings: { prefix: "TKD-", next: 1, taxRate: 0.07, company: "The Kart Depot", contact: "Evokartschool@gmail.com · +1 954-520-1080" }
 };
 async function load(st, k) { return (await st.get(k, { type: "json" })) ?? structuredClone(DEF[k]); }
@@ -156,9 +156,9 @@ export default async (req) => {
         await save(st, "items", its);
         await st.setJSON("seeds", [...done, ...todo.map((b) => b.id)]);
       }
-      const [items, moves, customers, invoices, settings, expenses, sims] = await Promise.all(["items", "moves", "customers", "invoices", "settings", "expenses", "sims"].map((k) => load(st, k)));
+      const [items, moves, customers, invoices, settings, expenses, sims, draws] = await Promise.all(["items", "moves", "customers", "invoices", "settings", "expenses", "sims", "draws"].map((k) => load(st, k)));
       const users = admin ? users0.map(({ pin, ...u }) => u) : [];
-      return json(strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users, expenses, sims }, me.role));
+      return json(strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users, expenses, sims, draws }, me.role));
     }
 
     // items
@@ -273,6 +273,26 @@ export default async (req) => {
     if (path === "expense" && req.method === "DELETE") {
       need();
       await save(st, "expenses", (await load(st, "expenses")).filter((x) => x.id !== body.id));
+      return json({ ok: true });
+    }
+
+    // partner draws (admin only)
+    if (path === "draw" && req.method === "POST") {
+      need();
+      const dr = await load(st, "draws");
+      const i = dr.findIndex((x) => x.id === body.id);
+      const amount = r2(Math.max(0, Number(body.amount) || 0));
+      if (!amount) return err("Valor inválido", 400);
+      const d = { id: i >= 0 ? dr[i].id : uid(), date: /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? body.date : new Date().toISOString().slice(0, 10),
+        partner: str(body.partner, 80), company: ["TKD", "Evolution"].includes(body.company) ? body.company : "", amount,
+        method: str(body.method, 40), note: str(body.note, 300), user: me.name, created: i >= 0 ? dr[i].created : Date.now() };
+      if (i >= 0) dr[i] = d; else dr.push(d);
+      await save(st, "draws", dr);
+      return json({ draw: d });
+    }
+    if (path === "draw" && req.method === "DELETE") {
+      need();
+      await save(st, "draws", (await load(st, "draws")).filter((x) => x.id !== body.id));
       return json({ ok: true });
     }
 
