@@ -17,4 +17,13 @@ export default [
   { id: "2026-12-14-tito-6718", rows: rows.map(([date, amount, note, pend], i) => ({
     id: "tito6718-" + String(i + 1).padStart(2, "0"), date, amount, partner: "Tito", company: "", method: "Cartão 6718" + (pend ? " · pendente" : ""), note,
   })) },
+  { id: "2026-12-14-salary", rows: [
+    { id: "tito-sal-01", date: "2026-12-01", amount: 2600, partner: "Tito", company: "", method: "Transfer (conta da Mayuri)", note: "Aluguel" },
+    { id: "tito-sal-02", date: "2026-11-16", amount: 1500, partner: "Tito", company: "", method: "Transfer (conta da Mayuri)", note: "Mayuri" },
+    { id: "tito-sal-03", date: "2026-11-16", amount: 180, partner: "Tito", company: "", method: "Conta da empresa", note: "T-Mobile" },
+    { id: "tito-sal-04", date: "2026-11-18", amount: 150, partner: "Tito", company: "", method: "Transfer (conta da Mayuri)", note: "Mayuri" },
+    { id: "tito-sal-05", date: "2026-11-30", amount: 180, partner: "Tito", company: "", method: "Conta da empresa", note: "T-Mobile" },
+    { id: "tito-sal-06", date: "2026-12-04", amount: 100, partner: "Tito", company: "", method: "Transfer (conta da Mayuri)", note: "Mayuri" },
+    { id: "emerson-01", date: "2026-12-14", amount: 1500, partner: "Emerson", company: "", method: "Cash", note: "Cash Brad Foley" },
+  ] },
 ];
