@@ -26,4 +26,10 @@ export default [
     { id: "tito-sal-06", date: "2026-12-04", amount: 100, partner: "Tito", company: "", method: "Transfer (conta da Mayuri)", note: "Mayuri" },
     { id: "emerson-01", date: "2026-12-14", amount: 1500, partner: "Emerson", company: "", method: "Cash", note: "Cash Brad Foley" },
   ] },
+  { id: "2026-12-16", rows: [
+    { id: "emerson-02", date: "2026-12-16", amount: 3000, partner: "Emerson", company: "", method: "Pagamento recebido", note: "Pagamento Augusto Nogueira" },
+    { id: "emerson-03", date: "2026-12-16", amount: 2000, partner: "Emerson", company: "", method: "Transfer (Evo Scuderia)", note: "Salário Emerson" },
+    { id: "emerson-04", date: "2026-12-16", amount: 2000, partner: "Emerson", company: "", method: "Transfer (Emerson Silveira)", note: "Salary Emerson" },
+    { id: "tito-sal-07", date: "2026-12-16", amount: 1000, partner: "Tito", company: "", method: "Transfer (conta da Mayuri)", note: "Mayuri" },
+  ] },
 ];
