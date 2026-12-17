@@ -32,10 +32,6 @@ export default [
     { id: "emerson-04", date: "2026-12-16", amount: 2000, partner: "Emerson", company: "", method: "Transfer (Emerson Silveira)", note: "Salary Emerson" },
     { id: "tito-sal-07", date: "2026-12-16", amount: 1000, partner: "Tito", company: "", method: "Transfer (conta da Mayuri)", note: "Mayuri" },
   ] },
-  { id: "2026-12-16-tito-6718", rows: [
-    { id: "tito6718-33", date: "2026-12-16", amount: 7.76, partner: "Tito", company: "", method: "Cartão 6718 · pendente", note: "WAWA 5155" },
-    { id: "tito6718-34", date: "2026-12-16", amount: 20.56, partner: "Tito", company: "", method: "Cartão 6718 · pendente", note: "WAWA 5155" },
-  ] },
   // fix: pending charges posted (real dates; Papa John's posted with $5 tip)
   { id: "2026-12-16-fix-6718", fix: true, rows: [
     { id: "tito6718-01", date: "2026-12-15", method: "Cartão 6718" },
