@@ -36,4 +36,17 @@ export default [
     { id: "tito6718-33", date: "2026-12-16", amount: 7.76, partner: "Tito", company: "", method: "Cartão 6718 · pendente", note: "WAWA 5155" },
     { id: "tito6718-34", date: "2026-12-16", amount: 20.56, partner: "Tito", company: "", method: "Cartão 6718 · pendente", note: "WAWA 5155" },
   ] },
+  // fix: pending charges posted (real dates; Papa John's posted with $5 tip)
+  { id: "2026-12-16-fix-6718", fix: true, rows: [
+    { id: "tito6718-01", date: "2026-12-15", method: "Cartão 6718" },
+    { id: "tito6718-02", date: "2026-12-15", method: "Cartão 6718" },
+    { id: "tito6718-03", date: "2026-12-14", method: "Cartão 6718" },
+    { id: "tito6718-04", date: "2026-12-13", method: "Cartão 6718" },
+    { id: "tito6718-05", date: "2026-12-13", method: "Cartão 6718" },
+    { id: "tito6718-06", date: "2026-12-13", method: "Cartão 6718" },
+    { id: "tito6718-07", date: "2026-12-12", method: "Cartão 6718" },
+    { id: "tito6718-08", date: "2026-12-12", method: "Cartão 6718" },
+    { id: "tito6718-09", date: "2026-12-12", method: "Cartão 6718", amount: 34.59 },
+    { id: "tito6718-10", date: "2026-12-12", method: "Cartão 6718" }
+  ] },
 ];

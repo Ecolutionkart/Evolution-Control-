@@ -185,7 +185,11 @@ export default async (req) => {
         const dtodo = DRAW_SEEDS.filter((b) => !ddone.includes(b.id));
         if (dtodo.length) {
           const dr = await load(st, "draws");
-          for (const b of dtodo) for (const r of b.rows) if (!dr.some((x) => x.id === r.id)) dr.push({ ...r, user: "Claude", created: Date.now() });
+          for (const b of dtodo) for (const r of b.rows) {
+            const ex = dr.find((x) => x.id === r.id);
+            if (b.fix) { if (ex) Object.assign(ex, r, { fixedBy: "Claude", fixedAt: Date.now() }); continue; }
+            if (!ex) dr.push({ ...r, user: "Claude", created: Date.now() });
+          }
           await save(st, "draws", dr);
           await st.setJSON("drawSeeds", [...ddone, ...dtodo.map((b) => b.id)]);
         }
