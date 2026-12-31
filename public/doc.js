@@ -16,6 +16,12 @@
     if (doc.kind === "invoice" && doc.deposit > 0 && doc.paid < doc.deposit) out.push(["DEPOSIT REQUESTED", money(doc.deposit - doc.paid)]);
     return out;
   }
+  // payment options shown on open invoices: Zelle + online link (card/ACH via Helcim)
+  const payOpts = (doc) => {
+    if (doc.kind !== "invoice" || doc.status === "void" || !(doc.balance > 0)) return null;
+    const z = doc.zelle || {};
+    return { zelle: z.email ? z : null, link: doc.link || "" };
+  };
   const title = (doc) => (doc.kind === "estimate" ? "ESTIMATE" : "INVOICE");
   const headAmount = (doc) => (doc.kind === "invoice" && doc.paid > 0 ? ["BALANCE DUE", doc.balance] : ["TOTAL", doc.total]);
 
@@ -44,6 +50,11 @@
   <tbody>${doc.lines.map((l) => `<tr style="border-bottom:1px dashed #ccc;vertical-align:top"><td style="padding:8px 0"><b>${esc(l.desc)}</b>${l.details ? `<div style="color:#555;white-space:pre-line">${esc(l.details)}</div>` : ""}</td>
    <td style="text-align:right;padding:8px 0;white-space:nowrap">${money(l.price)}</td><td style="text-align:right;padding:8px 0 8px 8px;white-space:nowrap">${esc(qtyTxt(l))}</td><td style="text-align:right;padding:8px 0 8px 8px;white-space:nowrap">${money(l.qty * l.price)}</td></tr>`).join("")}</tbody></table>
  <div style="margin-left:auto;width:min(300px,100%);margin-top:10px;font-size:13px">${rows(doc).map(([a, b, big]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;${big ? "border-top:1px solid #bbb;font-size:16px;font-weight:700;color:#111;padding-top:7px" : "color:#555"}"><span>${a}</span><span>${b}</span></div>`).join("")}</div>
+ ${(() => { const o = payOpts(doc); if (!o) return ""; return `<div style="margin-top:16px;border:1.5px solid #0a0e3a;border-radius:10px;padding:12px 14px">
+  <div style="font-size:12px;font-weight:700;letter-spacing:.04em;color:#0a0e3a">PAYMENT OPTIONS</div>
+  ${o.zelle ? `<div style="margin-top:8px"><b>1. Zelle</b><br>${esc(o.zelle.email)}<br>${esc(o.zelle.name)}</div>` : ""}
+  ${o.link ? `<div style="margin-top:10px"><b>${o.zelle ? "2. " : ""}Credit/debit card or ACH (bank)</b><br><a href="${esc(o.link)}" style="display:inline-block;margin-top:6px;background:#19a974;color:#fff;text-decoration:none;font-weight:700;padding:8px 16px;border-radius:8px">Pay online</a><div style="font-size:11px;color:#666;margin-top:4px;word-break:break-all">${esc(o.link)}</div></div>` : ""}
+ </div>`; })()}
  ${(doc.payments || []).length && doc.kind === "invoice" ? `<div style="margin-top:12px;font-size:12px;color:#555"><b>PAYMENTS</b>${doc.payments.map((p) => `<div>${dfmt(p.date)} · ${money(p.amount)}</div>`).join("")}</div>` : ""}
  ${doc.notes || footer ? `<p style="margin-top:16px;color:#444;white-space:pre-line">${esc(doc.notes || footer)}</p>` : ""}
 </div>`;
@@ -122,6 +133,30 @@
       p.setFont("helvetica", big ? "bold" : "bold"); p.setFontSize(big ? 9 : 8.5); grey(); p.text(a, 330, y);
       p.setFont("helvetica", big ? "bold" : "normal"); p.setFontSize(big ? 14 : 10); dark(); p.text(b, R, y, { align: "right" });
       y += big ? 26 : 20;
+    }
+    const o = payOpts(doc);
+    if (o) {
+      const boxH = 22 + (o.zelle ? 46 : 0) + (o.link ? 62 : 0);
+      if (y + boxH + 10 > H - M) { p.addPage(); y = M; }
+      y += 6; const top = y;
+      p.setDrawColor(10, 14, 58); p.setLineWidth(1.2); p.roundedRect(M, top, R - M, boxH, 6, 6, "S");
+      y = top + 18; p.setFont("helvetica", "bold"); p.setFontSize(9); p.setTextColor(10, 14, 58); p.text("PAYMENT OPTIONS", M + 12, y);
+      if (o.zelle) {
+        y += 18; p.setFont("helvetica", "bold"); p.setFontSize(10.5); dark(); p.text("1. Zelle", M + 12, y);
+        p.setFont("helvetica", "normal"); p.setFontSize(10); p.text(o.zelle.email + "  ·  " + o.zelle.name, M + 70, y);
+        y += 28;
+      } else y += 10;
+      if (o.link) {
+        p.setFont("helvetica", "bold"); p.setFontSize(10.5); dark(); p.text((o.zelle ? "2. " : "") + "Credit/debit card or ACH (bank)", M + 12, y);
+        const bx = M + 12, by = y + 8, bw = 110, bh = 24;
+        p.setFillColor(25, 169, 116); p.roundedRect(bx, by, bw, bh, 5, 5, "F");
+        p.setTextColor(255, 255, 255); p.setFontSize(11); p.text("Pay online", bx + bw / 2, by + 16, { align: "center" });
+        p.link(bx, by, bw, bh, { url: o.link });
+        p.setFont("helvetica", "normal"); p.setFontSize(8); p.setTextColor(26, 82, 200);
+        p.textWithLink(o.link.length > 95 ? o.link.slice(0, 92) + "..." : o.link, bx + bw + 10, by + 15, { url: o.link });
+        y = by + bh + 12;
+      }
+      y = top + boxH + 8;
     }
     const note = doc.notes || footer;
     if (note) { y += 10; p.setFont("helvetica", "normal"); p.setFontSize(10); p.setTextColor(60, 60, 60); for (const s of p.splitTextToSize(note, R - M)) { if (y > H - M) { p.addPage(); y = M; } p.text(s, M, y); y += 13; } }

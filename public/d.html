@@ -33,7 +33,7 @@
  const $=s=>document.getElementById(s);
  async function get(){
   const r=await fetch(`/api/public/doc?id=${encodeURIComponent(id)}&t=${encodeURIComponent(t)}`);const j=await r.json();
-  if(!r.ok)throw new Error(j.error||"Not found");D=j.doc;F=j.footer;pay=j.payEnabled;draw();
+  if(!r.ok)throw new Error(j.error||"Not found");D=j.doc;D.link=location.href;F=j.footer;pay=j.payEnabled;draw();
  }
  function draw(msg){
   document.title=(D.kind==="estimate"?"Estimate ":"Invoice ")+D.number;
@@ -44,7 +44,7 @@
    ${pay&&dep>0?`<button class="btn pay" data-pay="deposit">Pay deposit ${m(dep)}</button>`:""}
    <button class="btn alt" id="dl">Download PDF</button></div>
    ${pay?`<p class="note">Pay by credit card, debit card or bank transfer (ACH). ${F?F+".":""}</p>`:""}`;
-  $("view").innerHTML=TKDoc.html(D,F);
+  $("view").innerHTML=TKDoc.html({...D,link:""},F);
   pdfBlob=null;
  }
  document.addEventListener("click",async e=>{
@@ -63,7 +63,7 @@
       const data=em&&em.data&&em.data.data?em.data.data:em&&em.data;const hash=em&&em.data&&em.data.hash?em.data.hash:em&&em.hash;
       const r2=await fetch("/api/public/pay/confirm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id,t,checkoutToken:ck,data,hash})});
       const j2=await r2.json();
-      if(r2.ok){D=j2.doc;pay=j2.payEnabled;draw(`<p class="msg ok">Payment received — thank you!</p>`)}
+      if(r2.ok){D=j2.doc;D.link=location.href;pay=j2.payEnabled;draw(`<p class="msg ok">Payment received — thank you!</p>`)}
       else draw(`<p class="msg bad">${j2.error||"Error"} — please contact us.</p>`);
      }
     };

@@ -23,7 +23,9 @@ const TEMPLATES = [
 
 // one-time settings upgrade (INV0300 / EST0098, issuers, footer, templates)
 export function migrateSettings(s) {
-  if (s.v2) return false;
+  let ch = false;
+  if (!s.zelle) { s.zelle = { email: "Evokartschool@gmail.com", name: "Evolution Kart School LLC" }; ch = true; }
+  if (s.v2) return ch;
   s.prefix = "INV"; s.next = Math.max(300, Number(s.next) || 1);
   s.estPrefix = "EST"; s.estNext = 98;
   s.issuers = structuredClone(ISSUERS);
@@ -94,6 +96,7 @@ const pubDoc = (d, s) => ({
   subtotal: d.subtotal, discount: d.discount, discountAmt: d.discountAmt, taxRate: d.taxRate, tax: d.tax, total: d.total,
   paid: d.paid, balance: d.balance, deposit: d.deposit || 0, notes: d.notes,
   payments: (d.payments || []).map(({ date, amount, method }) => ({ date, amount, method })),
+  zelle: s.zelle || null,
 });
 
 // ---------- admin routes ----------
@@ -230,6 +233,7 @@ export async function docRoutes(path, req, body, ctx) {
     if (body.estPrefix != null) s.estPrefix = str(body.estPrefix, 10);
     if (body.estNext != null) s.estNext = Math.max(1, Math.round(Number(body.estNext) || 1));
     if (body.footer != null) s.footer = str(body.footer, 500);
+    if (body.zelle) s.zelle = { email: str(body.zelle.email, 120), name: str(body.zelle.name, 120) };
     for (const k of ["evo", "tkd"]) if (body.issuers && body.issuers[k]) {
       const v = body.issuers[k];
       s.issuers[k] = { name: str(v.name, 80), address: str(v.address, 160), phone: str(v.phone, 40), email: str(v.email, 120) };

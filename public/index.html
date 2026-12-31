@@ -385,7 +385,7 @@ const isInv=v=>(v.kind||"invoice")==="invoice";
 const invOpen=()=>S.invoices.filter(v=>isInv(v)&&(v.status==="open"||v.status==="partial"));
 const recv=()=>invOpen().reduce((s,v)=>s+(v.balance??v.total),0);
 const mdy=d=>{if(!d)return"";const[y,m,dd]=d.split("-");return `${m}/${dd}/${y}`};
-const docShape=v=>({...v,issuer:{...((S.settings.issuers||{})[v.issuer||"evo"]||{}),key:v.issuer||"evo"}});
+const docShape=v=>({...v,issuer:{...((S.settings.issuers||{})[v.issuer||"evo"]||{}),key:v.issuer||"evo"},zelle:S.settings.zelle,link:location.origin+"/d.html?d="+v.id+"&t="+v.token});
 const docLink=v=>location.origin+"/d.html?d="+v.id+"&t="+v.token;
 const todayL=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 
@@ -752,6 +752,7 @@ function vMore(){
  ${(()=>{const y=ix(),is=s.issuers||{},f=(k,n,l)=>`<label for="is_${k}_${n}">${l}</label><input id="is_${k}_${n}" value="${esc((is[k]||{})[n]||"")}">`;return `<div class="card"><h3 style="font-size:22px">${y.invSet}</h3>
  <div class="g2"><div><label for="s_estPrefix">${y.estPrefix}</label><input id="s_estPrefix" value="${esc(s.estPrefix||"EST")}"></div><div><label for="s_estNext">${y.estNext}</label><input id="s_estNext" type="number" min="1" value="${s.estNext||1}"></div></div>
  <label for="s_footer">${y.footer}</label><textarea id="s_footer">${esc(s.footer||"")}</textarea>
+ <div class="g2"><div><label for="s_zemail">Zelle (e-mail)</label><input id="s_zemail" value="${esc((s.zelle||{}).email||"")}"></div><div><label for="s_zname">Zelle (nome)</label><input id="s_zname" value="${esc((s.zelle||{}).name||"")}"></div></div>
  <h3 style="font-size:18px;margin-top:12px">${y.issuerT}</h3>${[["evo","Evolution Kart School"],["tkd","The Kart Depot"]].map(([k,n])=>`<details style="margin:6px 0"><summary><b>${n}</b></summary>${f(k,"name",x.name)}${f(k,"address",x.address)}${f(k,"phone",x.phone)}${f(k,"email","E-mail")}</details>`).join("")}
  <div class="row" style="margin-top:12px"><button class="btn sm" data-act="saveInvSet">${x.save}</button></div>
  <h3 style="font-size:18px;margin-top:14px">${y.tpls}</h3>${(s.templates||[]).map(tp=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;flex-wrap:nowrap"><span><b>${esc(tp.title)}</b> <span class="mute num">${money(tp.price)}</span></span><button class="btn ghost sm" data-deltpl="${tp.id}">${x.del}</button></div>`).join("")||`<p class="mute">${y.noTpl}</p>`}</div>`})()}
@@ -854,7 +855,7 @@ document.addEventListener("click",async ev=>{
  if(act==="shareDoc"){shareDoc(S.invoices.find(v=>v.id===id),btn);return}
  if(act==="copyLink"){const v=S.invoices.find(y=>y.id===id);try{await navigator.clipboard.writeText(docLink(v));toast(ix().copied)}catch(e){prompt("Link",docLink(v))}return}
  if(act==="pickContacts"){try{const cs=await navigator.contacts.select(["name","tel","email","address"],{multiple:true});await importContacts(cs.map(c=>({name:(c.name||[])[0]||"",phone:(c.tel||[])[0]||"",email:(c.email||[])[0]||"",address:c.address&&c.address[0]?[...(c.address[0].addressLine||[]),c.address[0].city,c.address[0].region,c.address[0].postalCode].filter(Boolean).join(", "):""})).filter(r=>r.name))}catch(e){setMsg(e.message)}return}
- if(act==="saveInvSet")return busy(btn,async()=>{const iss={};["evo","tkd"].forEach(k=>iss[k]={name:val("is_"+k+"_name"),address:val("is_"+k+"_address"),phone:val("is_"+k+"_phone"),email:val("is_"+k+"_email")});const d=await api("POST","invoicing/settings",{estPrefix:val("s_estPrefix"),estNext:val("s_estNext"),footer:val("s_footer"),issuers:iss});S.settings=d.settings;toast(x.saved)});
+ if(act==="saveInvSet")return busy(btn,async()=>{const iss={};["evo","tkd"].forEach(k=>iss[k]={name:val("is_"+k+"_name"),address:val("is_"+k+"_address"),phone:val("is_"+k+"_phone"),email:val("is_"+k+"_email")});const d=await api("POST","invoicing/settings",{estPrefix:val("s_estPrefix"),estNext:val("s_estNext"),footer:val("s_footer"),zelle:{email:val("s_zemail"),name:val("s_zname")},issuers:iss});S.settings=d.settings;toast(x.saved)});
  if(act==="newCust"){custForm(null);return}
  if(act==="saveCust")return busy(btn,async()=>{const b={id:id||undefined,name:val("c_name"),phone:val("c_phone"),email:val("c_email"),address:val("c_address"),notes:val("c_notes")};if(!b.name.trim())throw new Error(x.name+"?");const d=await api("POST","customer",b);await refresh();if(btn.dataset.inv&&ED){ED.customerId=d.customer.id;docForm()}else closeSheet()});
  if(act==="delCust"){if(!confirmInline(btn))return;return busy(btn,async()=>{await api("DELETE","customer",{id});closeSheet();await refresh()})}
