@@ -3,6 +3,7 @@ import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 import SEEDS from "./seeds.mjs";
 import DRAW_SEEDS from "./drawseeds.mjs";
+import { docRoutes, publicRoutes, migrateSettings, normalizeDocs } from "./invoicing.mjs";
 
 export const config = { path: "/api/*" };
 
@@ -135,6 +136,14 @@ export default async (req) => {
     return json({ token, user: { id: u.id, name: u.name, role: u.role } });
   }
 
+  // public customer link (no login)
+  if (path.startsWith("public/")) {
+    try {
+      const r = await publicRoutes(path, req, body, url, { st, load, save });
+      return r ? json(r) : err("Rota não encontrada", 404);
+    } catch (e) { return err(e.message || "Erro", e.code || 400); }
+  }
+
   const auth = verify((req.headers.get("authorization") || "").replace(/^Bearer /, ""));
   if (!auth) return err("Sessão expirada", 401);
   const users0 = await load(st, "users");
@@ -195,6 +204,7 @@ export default async (req) => {
         }
       }
       const [items, moves, customers, invoices, settings, expenses, sims, draws] = await Promise.all(["items", "moves", "customers", "invoices", "settings", "expenses", "sims", "draws"].map((k) => load(st, k)));
+      { const a = migrateSettings(settings), b = normalizeDocs(invoices); if (a) await save(st, "settings", settings); if (b) await save(st, "invoices", invoices); }
       const users = admin ? users0.map(({ pin, ...u }) => u) : [];
       const out = strip({ items, moves: moves.slice(-1500), customers, invoices, settings, users, expenses, sims, draws: me.role === "master" ? draws : [] }, me.role);
       return json({ ...out, me: { id: me.id, name: me.name, role: me.role } });
@@ -350,6 +360,9 @@ export default async (req) => {
       await save(st, "draws", dr);
       return json({ ok: true });
     }
+
+    // estimates / invoices / payments / templates
+    { const r = await docRoutes(path, req, body, { st, load, save, me, need, addMove, alertNewLows, lowKeys }); if (r) return json(r); }
 
     // customers
     if (path === "customer" && req.method === "POST") {
