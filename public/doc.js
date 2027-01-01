@@ -10,7 +10,7 @@
   function rows(doc) {
     const out = [["SUBTOTAL", money(doc.subtotal)]];
     if (doc.discountAmt > 0) out.push([doc.discount && doc.discount.type === "pct" ? `DISCOUNT (${doc.discount.value}%)` : "DISCOUNT", "-" + money(doc.discountAmt)]);
-    if (doc.taxRate > 0) out.push([`TAX (${Math.round(doc.taxRate * 1000) / 10}%)`, money(doc.tax)]);
+    if (doc.tax > 0) out.push([`TAX (${Math.round(doc.taxRate * 1000) / 10}%)`, money(doc.tax)]);
     out.push(["TOTAL", "USD " + money(doc.total), "big"]);
     if (doc.kind === "invoice" && doc.paid > 0) { out.push(["PAID", "-" + money(doc.paid)]); out.push(["BALANCE DUE", "USD " + money(doc.balance), "big"]); }
     if (doc.kind === "invoice" && doc.deposit > 0 && doc.paid < doc.deposit) out.push(["DEPOSIT REQUESTED", money(doc.deposit - doc.paid)]);

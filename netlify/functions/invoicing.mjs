@@ -1,5 +1,6 @@
 // Estimates + invoices, payments, public customer link and Helcim card/ACH payments.
 import crypto from "node:crypto";
+import TPL_SEEDS from "./tplseeds.mjs";
 
 const uid = () => crypto.randomBytes(6).toString("hex");
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
@@ -25,20 +26,35 @@ const TEMPLATES = [
 export function migrateSettings(s) {
   let ch = false;
   if (!s.zelle) { s.zelle = { email: "Evokartschool@gmail.com", name: "Evolution Kart School LLC" }; ch = true; }
-  if (s.v2) return ch;
+  if (s.v2) return applyTplSeeds(s) || ch;
   s.prefix = "INV"; s.next = Math.max(300, Number(s.next) || 1);
   s.estPrefix = "EST"; s.estNext = 98;
   s.issuers = structuredClone(ISSUERS);
   s.footer = "Payment with credit card add 3% fee";
   s.templates = structuredClone(TEMPLATES);
   s.v2 = true;
+  applyTplSeeds(s);
+  return true;
+}
+function applyTplSeeds(s) {
+  const done = s.tplSeeds || [];
+  const todo = TPL_SEEDS.filter((b) => !done.includes(b.id));
+  if (!todo.length) return false;
+  s.templates ||= [];
+  for (const b of todo) for (const r of b.rows) {
+    const t = { id: r.id, title: r.title, details: r.details || "", unit: r.unit || "", price: r2(r.price), taxable: r.taxable !== false };
+    const i = s.templates.findIndex((x) => x.id === t.id);
+    if (i >= 0) s.templates[i] = t; else s.templates.push(t);
+  }
+  s.tplSeeds = [...done, ...todo.map((b) => b.id)];
   return true;
 }
 
 export function calc(d) {
   const sub = r2(d.lines.reduce((s, l) => s + l.qty * l.price, 0));
   const disc = d.discount && d.discount.value > 0 ? r2(d.discount.type === "pct" ? sub * Math.min(100, d.discount.value) / 100 : Math.min(sub, d.discount.value)) : 0;
-  const tax = r2((sub - disc) * (d.taxRate || 0));
+  const taxSub = d.lines.reduce((s, l) => s + (l.taxable === false ? 0 : l.qty * l.price), 0);
+  const tax = sub > 0 ? r2((taxSub - disc * taxSub / sub) * (d.taxRate || 0)) : 0;
   const total = r2(sub - disc + tax);
   const paid = r2((d.payments || []).reduce((s, p) => s + p.amount, 0));
   Object.assign(d, { subtotal: sub, discountAmt: disc, tax, total, paid, balance: r2(total - paid) });
@@ -62,6 +78,7 @@ export function normalizeDocs(docs) {
     if (!d.issuer) { d.issuer = "tkd"; ch = true; }
     if (d.stockApplied === undefined) { d.stockApplied = d.kind === "invoice" && d.status !== "void"; ch = true; }
     if (d.lines.some((l) => l.details === undefined)) { d.lines.forEach((l) => { l.details ??= ""; l.unit ??= ""; }); ch = true; }
+    if (d.lines.some((l) => l.taxable === undefined)) { d.lines.forEach((l) => { l.taxable ??= (d.taxRate || 0) > 0; }); if (!(d.taxRate > 0)) d.taxRate = 0; ch = true; }
     if (d.balance === undefined) { calc(d); ch = true; }
   }
   return ch;
@@ -116,7 +133,7 @@ export async function docRoutes(path, req, body, ctx) {
     if (!cust) throw new Error("Escolha o cliente");
     const lines = (Array.isArray(body.lines) ? body.lines : []).slice(0, 100).map((l) => ({
       itemId: l.itemId || null, desc: str(l.desc, 160), details: str(l.details, 1500), qty: Math.max(0, Number(l.qty) || 0) || 1,
-      unit: str(l.unit, 20), price: r2(l.price),
+      unit: str(l.unit, 20), price: r2(l.price), taxable: body.noTax ? false : l.taxable !== false,
     })).filter((l) => l.desc);
     if (!lines.length) throw new Error("Adicione pelo menos um item");
     const date = isDate(body.date) ? body.date : today();
@@ -134,7 +151,7 @@ export async function docRoutes(path, req, body, ctx) {
       issuer: body.issuer === "tkd" ? "tkd" : "evo", customerId: cust.id,
       customer: { name: cust.name, phone: cust.phone, email: cust.email, address: cust.address },
       date, terms, due, lines, discount: { type: dType, value: Math.max(0, Number(body.discount && body.discount.value) || 0) },
-      taxRate: body.noTax ? 0 : Number(settings.taxRate ?? 0.07), deposit: r2(Math.max(0, Number(body.deposit) || 0)),
+      taxRate: Number(settings.taxRate ?? 0.07), deposit: r2(Math.max(0, Number(body.deposit) || 0)),
       notes: str(body.notes, 800), updated: Date.now(),
     });
     if (!old) {
@@ -203,7 +220,7 @@ export async function docRoutes(path, req, body, ctx) {
     s.templates ||= [];
     if (req.method === "DELETE") s.templates = s.templates.filter((t) => t.id !== body.id);
     else {
-      const t = { id: body.id || uid(), title: str(body.title, 160), details: str(body.details, 1500), unit: str(body.unit, 20), price: r2(body.price) };
+      const t = { id: body.id || uid(), title: str(body.title, 160), details: str(body.details, 1500), unit: str(body.unit, 20), price: r2(body.price), taxable: body.taxable !== false };
       if (!t.title) throw new Error("Título?");
       const i = s.templates.findIndex((x) => x.id === t.id);
       if (i >= 0) s.templates[i] = t; else s.templates.push(t);

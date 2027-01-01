@@ -355,7 +355,7 @@ const IX={
   issuer:"Empresa",cust:"Cliente",pickCust:"Escolha o cliente",newCust:"+ Novo",date:"Data",terms:"Vencimento",dueDate:"Data de vencimento",
   termsO:{receipt:"Due on receipt",net7:"Net 7",net15:"Net 15",net30:"Net 30",date:"Data específica"},
   items:"Itens",title:"Título",details:"O que está incluso (uma linha por item)",qty:"Qtd",unit:"Unid.",price:"Valor",fromStock:"+ Do estoque",fromTpl:"+ Modelo",freeLine:"+ Linha",
-  saveTpl:"Salvar como modelo",tplSaved:"Modelo salvo",discount:"Desconto",tax:"Tax",applyTax:"Cobrar tax",deposit:"Sinal (deposit) pedido",notes:"Rodapé / observações",
+  saveTpl:"Salvar como modelo",tplSaved:"Modelo salvo",discount:"Desconto",tax:"Tax",applyTax:"Cobrar tax",lineTax:"Cobrar tax",taxHint:"Marque ou desmarque em cada item.",deposit:"Sinal (deposit) pedido",notes:"Rodapé / observações",
   sub:"Subtotal",total:"Total",paid:"Pago",balance:"Saldo",saveEst:"Salvar estimate",genInv:"Gerar invoice",saveCh:"Salvar alterações",
   share:"Share PDF",wa:"WhatsApp",link:"Copiar link",copied:"Link copiado",edit:"Editar",convert:"Converter em invoice",voidD:"Cancelar documento",voidQ:"Cancelar? Peças voltam ao estoque.",
   pays:"Pagamentos",addPay:"+ Registrar pagamento",amount:"Valor",method:"Forma",savePay:"Salvar pagamento",delPay:"Remover",history:"Histórico",
@@ -369,7 +369,7 @@ const IX={
   issuer:"Business",cust:"Customer",pickCust:"Pick the customer",newCust:"+ New",date:"Date",terms:"Terms",dueDate:"Due date",
   termsO:{receipt:"Due on receipt",net7:"Net 7",net15:"Net 15",net30:"Net 30",date:"Specific date"},
   items:"Items",title:"Title",details:"What is included (one per line)",qty:"Qty",unit:"Unit",price:"Rate",fromStock:"+ From stock",fromTpl:"+ Template",freeLine:"+ Line",
-  saveTpl:"Save as template",tplSaved:"Template saved",discount:"Discount",tax:"Tax",applyTax:"Charge tax",deposit:"Deposit requested",notes:"Footer / notes",
+  saveTpl:"Save as template",tplSaved:"Template saved",discount:"Discount",tax:"Tax",applyTax:"Charge tax",lineTax:"Taxable",taxHint:"Turn it on or off on each item.",deposit:"Deposit requested",notes:"Footer / notes",
   sub:"Subtotal",total:"Total",paid:"Paid",balance:"Balance",saveEst:"Save estimate",genInv:"Create invoice",saveCh:"Save changes",
   share:"Share PDF",wa:"WhatsApp",link:"Copy link",copied:"Link copied",edit:"Edit",convert:"Convert to invoice",voidD:"Void document",voidQ:"Void? Parts go back to stock.",
   pays:"Payments",addPay:"+ Record payment",amount:"Amount",method:"Method",savePay:"Save payment",delPay:"Remove",history:"History",
@@ -410,11 +410,11 @@ function vInv(){
 }
 
 /* editor */
-function newED(kind){return {kind,issuer:"evo",customerId:"",date:todayL(),terms:"receipt",due:"",lines:[],discount:{type:"amt",value:0},noTax:false,deposit:0,notes:S.settings.footer||""}}
+function newED(kind){return {kind,issuer:"evo",customerId:"",date:todayL(),terms:"receipt",due:"",lines:[],discount:{type:"amt",value:0},deposit:0,notes:S.settings.footer||""}}
 function edFrom(v,asInvoice){
  const e={kind:asInvoice?"invoice":v.kind,issuer:v.issuer||"evo",customerId:v.customerId,date:asInvoice?todayL():v.date,terms:v.terms||"receipt",due:v.due||"",
-  lines:v.lines.map(l=>({itemId:l.itemId||null,desc:l.desc,details:l.details||"",qty:l.qty,unit:l.unit||"",price:l.price})),
-  discount:{...(v.discount||{type:"amt",value:0})},noTax:!(v.taxRate>0),deposit:v.deposit||0,notes:v.notes||""};
+  lines:v.lines.map(l=>({itemId:l.itemId||null,desc:l.desc,details:l.details||"",qty:l.qty,unit:l.unit||"",price:l.price,taxable:l.taxable!==undefined?l.taxable:v.taxRate>0})),
+  discount:{...(v.discount||{type:"amt",value:0})},deposit:v.deposit||0,notes:v.notes||""};
  if(asInvoice)e.fromEstimate=v.id;else e.id=v.id;
  return e;
 }
@@ -431,7 +431,7 @@ function docForm(){
  <div class="row"><button class="btn ghost sm" data-act="edStock">${x.fromStock}</button><button class="btn ghost sm" data-act="edTpl">${x.fromTpl}</button><button class="btn ghost sm" data-act="edLine">${x.freeLine}</button></div>
  <div id="e_pick"></div>
  <div class="g2"><div><label for="e_dv">${x.discount}</label><div class="row" style="flex-wrap:nowrap"><input id="e_dv" type="number" inputmode="decimal" min="0" step="0.01" value="${e.discount.value||""}" placeholder="0" style="flex:1"><select id="e_dt" style="width:70px;padding:8px 4px"><option value="amt" ${e.discount.type!=="pct"?"selected":""}>$</option><option value="pct" ${e.discount.type==="pct"?"selected":""}>%</option></select></div></div>
- <div><label>${x.tax}</label><label style="display:flex;gap:8px;align-items:center;margin:0;min-height:46px;color:var(--ink)"><input type="checkbox" id="e_tax" style="width:22px;min-height:22px" ${e.noTax?"":"checked"}> ${x.applyTax} ${Math.round((S.settings.taxRate??0.07)*1000)/10}%</label></div></div>
+ <div><label>${x.tax} ${Math.round((S.settings.taxRate??0.07)*1000)/10}%</label><p class="mute" style="font-size:12px;margin:8px 0 0">${x.taxHint}</p></div></div>
  ${e.kind==="invoice"?`<label for="e_dep">${x.deposit}</label><input id="e_dep" type="number" inputmode="decimal" min="0" step="0.01" value="${e.deposit||""}" placeholder="$">`:""}
  <label for="e_notes">${x.notes}</label><textarea id="e_notes">${esc(e.notes)}</textarea>
  <div class="tot" id="e_tot"></div>
@@ -446,21 +446,22 @@ function drawED(){
   <div style="display:grid;grid-template-columns:70px 80px minmax(0,1fr);gap:6px;margin-top:6px">
    <div><label style="margin:2px 0">${x.qty}</label><input data-k="qty" type="number" inputmode="decimal" min="0" step="any" value="${l.qty}"></div>
    <div><label style="margin:2px 0">${x.unit}</label><input data-k="unit" value="${esc(l.unit)}" placeholder="Day"></div>
-   <div><label style="margin:2px 0">${x.price}${l.itemId?" · 📦":""}</label><input data-k="price" type="number" inputmode="decimal" min="0" step="0.01" value="${l.price}"></div></div></div>`).join("");
+   <div><label style="margin:2px 0">${x.price}${l.itemId?" · 📦":""}</label><input data-k="price" type="number" inputmode="decimal" min="0" step="0.01" value="${l.price}"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;color:var(--ink);font-size:14px"><input type="checkbox" data-k="taxable" style="width:22px;min-height:22px" ${l.taxable!==false?"checked":""}> ${x.lineTax} ${Math.round((S.settings.taxRate??0.07)*1000)/10}%</label></div>`).join("");
  edTot();
 }
 function syncED(){
  if(!ED||!$("e_c"))return;const e=ED;
  const is=document.querySelector("#e_iss [aria-pressed=true]");if(is)e.issuer=is.dataset.is;
  e.customerId=val("e_c");e.date=val("e_date");if($("e_terms"))e.terms=val("e_terms");if($("e_due"))e.due=val("e_due");
- e.discount={type:val("e_dt"),value:Number(val("e_dv"))||0};e.noTax=!$("e_tax").checked;if($("e_dep"))e.deposit=Number(val("e_dep"))||0;e.notes=val("e_notes");
+ e.discount={type:val("e_dt"),value:Number(val("e_dv"))||0};if($("e_dep"))e.deposit=Number(val("e_dep"))||0;e.notes=val("e_notes");
  document.querySelectorAll("#e_lines [data-li]").forEach(r=>{const l=e.lines[+r.dataset.li];if(!l)return;
-  l.desc=r.querySelector("[data-k=desc]").value;l.details=r.querySelector("[data-k=details]").value;l.qty=Number(r.querySelector("[data-k=qty]").value)||0;l.unit=r.querySelector("[data-k=unit]").value;l.price=Number(r.querySelector("[data-k=price]").value)||0});
+  l.desc=r.querySelector("[data-k=desc]").value;l.details=r.querySelector("[data-k=details]").value;l.qty=Number(r.querySelector("[data-k=qty]").value)||0;l.unit=r.querySelector("[data-k=unit]").value;l.price=Number(r.querySelector("[data-k=price]").value)||0;l.taxable=r.querySelector("[data-k=taxable]").checked});
 }
 function edTot(){
  const el=$("e_tot");if(!el)return;syncED();const x=ix(),e=ED;
  const sub=e.lines.reduce((s,l)=>s+l.qty*l.price,0),disc=e.discount.value>0?(e.discount.type==="pct"?sub*Math.min(100,e.discount.value)/100:Math.min(sub,e.discount.value)):0;
- const rate=e.noTax?0:Number(S.settings.taxRate??0.07),tax=Math.round((sub-disc)*rate*100)/100;
+ const rate=Number(S.settings.taxRate??0.07),tsub=e.lines.reduce((s,l)=>s+(l.taxable===false?0:l.qty*l.price),0),tax=sub>0?Math.round((tsub-disc*tsub/sub)*rate*100)/100:0;
  el.innerHTML=`<p><span>${x.sub}</span><span class="num">${money(sub)}</span></p>${disc?`<p><span>${x.discount}</span><span class="num">−${money(disc)}</span></p>`:""}<p><span>${x.tax} ${Math.round(rate*1000)/10}%</span><span class="num">${money(tax)}</span></p><p class="big"><span>${x.total}</span><span class="num">${money(sub-disc+tax)}</span></p>`;
 }
 function stockPick(term){
@@ -755,7 +756,7 @@ function vMore(){
  <div class="g2"><div><label for="s_zemail">Zelle (e-mail)</label><input id="s_zemail" value="${esc((s.zelle||{}).email||"")}"></div><div><label for="s_zname">Zelle (nome)</label><input id="s_zname" value="${esc((s.zelle||{}).name||"")}"></div></div>
  <h3 style="font-size:18px;margin-top:12px">${y.issuerT}</h3>${[["evo","Evolution Kart School"],["tkd","The Kart Depot"]].map(([k,n])=>`<details style="margin:6px 0"><summary><b>${n}</b></summary>${f(k,"name",x.name)}${f(k,"address",x.address)}${f(k,"phone",x.phone)}${f(k,"email","E-mail")}</details>`).join("")}
  <div class="row" style="margin-top:12px"><button class="btn sm" data-act="saveInvSet">${x.save}</button></div>
- <h3 style="font-size:18px;margin-top:14px">${y.tpls}</h3>${(s.templates||[]).map(tp=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;flex-wrap:nowrap"><span><b>${esc(tp.title)}</b> <span class="mute num">${money(tp.price)}</span></span><button class="btn ghost sm" data-deltpl="${tp.id}">${x.del}</button></div>`).join("")||`<p class="mute">${y.noTpl}</p>`}</div>`})()}
+ <h3 style="font-size:18px;margin-top:14px">${y.tpls}</h3>${(s.templates||[]).map(tp=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;flex-wrap:nowrap"><span><b>${esc(tp.title)}</b> <span class="mute num">${money(tp.price)}${tp.taxable===false?"":" · tax"}</span></span><button class="btn ghost sm" data-deltpl="${tp.id}">${x.del}</button></div>`).join("")||`<p class="mute">${y.noTpl}</p>`}</div>`})()}
  <div class="card"><h3 style="font-size:22px">${x.imp}</h3><p class="mute" style="font-size:13px">${x.impHint}</p><input type="file" id="csv" accept=".csv,text/csv"><p class="msg" id="impmsg" style="color:var(--g)"></p></div>
  <div class="card"><h3 style="font-size:22px">${x.exp}</h3><div class="row"><button class="btn ghost sm" data-act="expItems">${x.expItems}</button><button class="btn ghost sm" data-act="expInv">${x.expInv}</button></div><p class="mute" style="font-size:13px" id="expmsg"></p><textarea id="exparea" class="hide" readonly style="min-height:140px;font-size:12px"></textarea></div>`;
 }
@@ -809,10 +810,10 @@ document.addEventListener("click",async ev=>{
  const dfl=g.closest("[data-dfl]");if(dfl){docFlt=dfl.dataset.dfl;render();return}
  const dc=g.closest("[data-doc]");if(dc&&!g.closest("[data-act]")){payOpen=false;docView(dc.dataset.doc);return}
  const isb=g.closest("#e_iss [data-is]");if(isb){document.querySelectorAll("#e_iss [data-is]").forEach(b=>b.setAttribute("aria-pressed",b===isb));return}
- const pki=g.closest("[data-pki]");if(pki){syncED();const i=S.items.find(y=>y.id===pki.dataset.pki);const ex=ED.lines.find(l=>l.itemId===i.id);if(ex)ex.qty++;else ED.lines.push({itemId:i.id,desc:i.name,details:"",qty:1,unit:"",price:i.salePrice||0});$("e_pick").innerHTML="";drawED();return}
- const tpl=g.closest("[data-tpl]");if(tpl){syncED();const tp=(S.settings.templates||[]).find(y=>y.id===tpl.dataset.tpl);if(tp)ED.lines.push({itemId:null,desc:tp.title,details:tp.details||"",qty:1,unit:tp.unit||"",price:tp.price||0});$("e_pick").innerHTML="";drawED();return}
+ const pki=g.closest("[data-pki]");if(pki){syncED();const i=S.items.find(y=>y.id===pki.dataset.pki);const ex=ED.lines.find(l=>l.itemId===i.id);if(ex)ex.qty++;else ED.lines.push({itemId:i.id,desc:i.name,details:"",qty:1,unit:"",price:i.salePrice||0,taxable:true});$("e_pick").innerHTML="";drawED();return}
+ const tpl=g.closest("[data-tpl]");if(tpl){syncED();const tp=(S.settings.templates||[]).find(y=>y.id===tpl.dataset.tpl);if(tp)ED.lines.push({itemId:null,desc:tp.title,details:tp.details||"",qty:1,unit:tp.unit||"",price:tp.price||0,taxable:tp.taxable!==false});$("e_pick").innerHTML="";drawED();return}
  const rml=g.closest("[data-rml]");if(rml){syncED();ED.lines.splice(+rml.dataset.rml,1);drawED();return}
- const tps=g.closest("[data-tpls]");if(tps){syncED();const l=ED.lines[+tps.dataset.tpls];if(!l||!l.desc)return;api("POST","template",{title:l.desc,details:l.details,unit:l.unit,price:l.price}).then(d=>{S.settings=d.settings;toast(ix().tplSaved)}).catch(e=>setMsg(e.message));return}
+ const tps=g.closest("[data-tpls]");if(tps){syncED();const l=ED.lines[+tps.dataset.tpls];if(!l||!l.desc)return;api("POST","template",{title:l.desc,details:l.details,unit:l.unit,price:l.price,taxable:l.taxable!==false}).then(d=>{S.settings=d.settings;toast(ix().tplSaved)}).catch(e=>setMsg(e.message));return}
  const dtp=g.closest("[data-deltpl]");if(dtp){if(!confirmInline(dtp))return;api("DELETE","template",{id:dtp.dataset.deltpl}).then(d=>{S.settings=d.settings;render()});return}
  const cu=g.closest("[data-cust]");if(cu){custForm(cu.dataset.cust);return}
  const rr=g.closest("#u_role [data-r]");if(rr){document.querySelectorAll("#u_role [data-r]").forEach(b=>b.setAttribute("aria-pressed",b===rr));return}
@@ -844,7 +845,7 @@ document.addEventListener("click",async ev=>{
  if(act==="newDoc"){ED=newED(docTab);docForm();return}
  if(act==="edStock"){$("e_pick").innerHTML=`<input type="search" id="e_q" placeholder="${esc(x.search)}" style="margin-top:8px"><div class="pick" id="e_pl">${stockPick("")}</div>`;$("e_q").focus();return}
  if(act==="edTpl"){const tp=S.settings.templates||[];$("e_pick").innerHTML=`<div class="pick">${tp.map(t=>`<button data-tpl="${t.id}"><span><b>${esc(t.title)}</b><br><small class="mute">${esc((t.details||"").split("\n").slice(0,2).join(" · "))}</small></span><span class="num">${money(t.price)}</span></button>`).join("")||`<p class="mute" style="padding:10px">${ix().noTpl}</p>`}</div>`;return}
- if(act==="edLine"){syncED();ED.lines.push({itemId:null,desc:"",details:"",qty:1,unit:"",price:0});drawED();const r=document.querySelectorAll("#e_lines [data-k=desc]");r[r.length-1].focus();return}
+ if(act==="edLine"){syncED();ED.lines.push({itemId:null,desc:"",details:"",qty:1,unit:"",price:0,taxable:true});drawED();const r=document.querySelectorAll("#e_lines [data-k=desc]");r[r.length-1].focus();return}
  if(act==="saveDoc"){syncED();return busy(btn,async()=>{const d=await api("POST","doc",ED);ED=null;await refresh();payOpen=false;docView(d.doc.id)})}
  if(act==="editDoc"){ED=edFrom(S.invoices.find(v=>v.id===id),false);docForm();return}
  if(act==="convDoc"){ED=edFrom(S.invoices.find(v=>v.id===id),true);docForm();return}
@@ -880,7 +881,7 @@ document.addEventListener("input",ev=>{
 document.addEventListener("change",async ev=>{
  if(ev.target.dataset&&ev.target.dataset.k==="mode"&&ev.target.closest("#s_mechs")){simSync();const qi=ev.target.closest("[data-mi]").querySelector("[data-k=qty]");simD.mechs[+ev.target.closest("[data-mi]").dataset.mi].qty=null;drawSim();return}
  if(ev.target.id==="e_terms"){syncED();docForm();return}
- if(ev.target.id==="e_tax"||ev.target.id==="e_dt")edTot();
+ if(ev.target.id==="e_dt"||(ev.target.dataset&&ev.target.dataset.k==="taxable"))edTot();
  if(ev.target.id==="c_vcf"&&ev.target.files.length){try{let rows=[];for(const f of ev.target.files)rows=rows.concat(parseVCF(await f.text()));await importContacts(rows)}catch(e){setMsg(e.message)}ev.target.value=""}
  if(ev.target.id==="csv"&&ev.target.files[0]){const txt=await ev.target.files[0].text();const rows=parseCSV(txt);try{const d=await api("POST","import",{rows});await refresh();toast(`+${d.added} novos · ${d.updated} atualizados`)}catch(e){$("impmsg").style.color="var(--r)";$("impmsg").textContent=e.message}}
 });
