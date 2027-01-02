@@ -42,7 +42,7 @@ function applyTplSeeds(s) {
   if (!todo.length) return false;
   s.templates ||= [];
   for (const b of todo) for (const r of b.rows) {
-    const t = { id: r.id, title: r.title, details: r.details || "", unit: r.unit || "", price: r2(r.price), taxable: r.taxable !== false };
+    const t = { id: r.id, title: r.title, details: r.details || "", unit: r.unit || "", price: r2(r.price), taxable: r.taxable !== false, group: r.group || "" };
     const i = s.templates.findIndex((x) => x.id === t.id);
     if (i >= 0) s.templates[i] = t; else s.templates.push(t);
   }
@@ -220,7 +220,7 @@ export async function docRoutes(path, req, body, ctx) {
     s.templates ||= [];
     if (req.method === "DELETE") s.templates = s.templates.filter((t) => t.id !== body.id);
     else {
-      const t = { id: body.id || uid(), title: str(body.title, 160), details: str(body.details, 1500), unit: str(body.unit, 20), price: r2(body.price), taxable: body.taxable !== false };
+      const t = { id: body.id || uid(), title: str(body.title, 160), details: str(body.details, 1500), unit: str(body.unit, 20), price: r2(body.price), taxable: body.taxable !== false, group: str(body.group, 120) };
       if (!t.title) throw new Error("Título?");
       const i = s.templates.findIndex((x) => x.id === t.id);
       if (i >= 0) s.templates[i] = t; else s.templates.push(t);

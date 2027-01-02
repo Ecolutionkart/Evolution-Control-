@@ -360,7 +360,7 @@ const IX={
   share:"Share PDF",wa:"WhatsApp",link:"Copiar link",copied:"Link copiado",edit:"Editar",convert:"Converter em invoice",voidD:"Cancelar documento",voidQ:"Cancelar? Peças voltam ao estoque.",
   pays:"Pagamentos",addPay:"+ Registrar pagamento",amount:"Valor",method:"Forma",savePay:"Salvar pagamento",delPay:"Remover",history:"Histórico",
   meth:{cash:"Cash",zelle:"Zelle",check:"Cheque",card:"Cartão",ach:"ACH",transfer:"Transferência",other:"Outro"},
-  pdfWait:"Gerando PDF…",stockOf:"em estoque",tpls:"Modelos de serviço",noTpl:"Nenhum modelo. Use ★ numa linha para salvar.",fromEst:"De",
+  pdfWait:"Gerando PDF…",stockOf:"em estoque",tpls:"Modelos de serviço",myItems:"Meus itens",noTpl:"Nenhum modelo. Use ★ numa linha para salvar.",fromEst:"De",
   vcf:"Importar contato (.vcf)",pickC:"Escolher dos contatos",vcfHint:"No iPhone: Contatos → contato → Compartilhar → Salvar em Arquivos; depois escolha o arquivo aqui. Dá para selecionar vários.",
   imported:(a,u)=>`${a} novos · ${u} já existiam`,invSet:"Invoices e estimates",estPrefix:"Prefixo estimate",estNext:"Próximo estimate",footer:"Rodapé padrão",issuerT:"Dados da empresa no PDF",
   onlinePay:"O cliente abre o link e paga com cartão ou ACH (Helcim)."},
@@ -374,7 +374,7 @@ const IX={
   share:"Share PDF",wa:"WhatsApp",link:"Copy link",copied:"Link copied",edit:"Edit",convert:"Convert to invoice",voidD:"Void document",voidQ:"Void? Parts go back to stock.",
   pays:"Payments",addPay:"+ Record payment",amount:"Amount",method:"Method",savePay:"Save payment",delPay:"Remove",history:"History",
   meth:{cash:"Cash",zelle:"Zelle",check:"Check",card:"Card",ach:"ACH",transfer:"Transfer",other:"Other"},
-  pdfWait:"Creating PDF…",stockOf:"in stock",tpls:"Service templates",noTpl:"No templates. Use ★ on a line to save one.",fromEst:"From",
+  pdfWait:"Creating PDF…",stockOf:"in stock",tpls:"Service templates",myItems:"My items",noTpl:"No templates. Use ★ on a line to save one.",fromEst:"From",
   vcf:"Import contact (.vcf)",pickC:"Pick from contacts",vcfHint:"On iPhone: Contacts → contact → Share → Save to Files, then pick the file here. You can pick several.",
   imported:(a,u)=>`${a} new · ${u} already existed`,invSet:"Invoices & estimates",estPrefix:"Estimate prefix",estNext:"Next estimate",footer:"Default footer",issuerT:"Business details on the PDF",
   onlinePay:"The customer opens the link and pays by card or ACH (Helcim)."}
@@ -468,6 +468,14 @@ function stockPick(term){
  const x=ix(),qq=(term||"").toLowerCase();
  return S.items.filter(i=>i.newQty>0&&(!qq||[i.name,i.sku,i.cat,i.brand].join(" ").toLowerCase().includes(qq))).slice(0,60)
   .map(i=>`<button data-pki="${i.id}"><span>${esc(i.name)}<br><small class="mute">${nfmt(i.newQty)} ${x.stockOf}</small></span><span class="num">${money(i.salePrice)}</span></button>`).join("")||`<p class="mute" style="padding:10px">—</p>`;
+}
+
+function tplPick(term){
+ const y=ix(),qq=(term||"").toLowerCase().trim(),ws=qq.split(/\s+/).filter(Boolean),tp=(S.settings.templates||[]).filter(t=>{const h=[t.title,t.details,t.group].join(" ").toLowerCase();return ws.every(w=>h.includes(w))});
+ if(!tp.length)return `<p class="mute" style="padding:10px">${y.noTpl}</p>`;
+ const g={};tp.forEach(t=>{const k=t.group||y.myItems;(g[k]=g[k]||[]).push(t)});
+ const keys=Object.keys(g).sort((a,b)=>(a===y.myItems?-1:b===y.myItems?1:0));
+ return keys.map(k=>`<details ${qq||k===y.myItems?"open":""} style="margin-top:6px"><summary style="font-weight:700;padding:8px 2px;cursor:pointer">${esc(k)} <span class="mute">(${g[k].length})</span></summary><div class="pick">${g[k].map(t=>`<button data-tpl="${t.id}"><span><b>${esc(t.title)}</b>${t.taxable!==false?" <small class='mute'>· tax</small>":""}<br><small class="mute">${esc((t.details||"").split("\n").slice(0,2).join(" · "))}</small></span><span class="num">${money(t.price)}${t.unit?"/"+esc(t.unit):""}</span></button>`).join("")}</div></details>`).join("");
 }
 
 /* view */
@@ -756,7 +764,7 @@ function vMore(){
  <div class="g2"><div><label for="s_zemail">Zelle (e-mail)</label><input id="s_zemail" value="${esc((s.zelle||{}).email||"")}"></div><div><label for="s_zname">Zelle (nome)</label><input id="s_zname" value="${esc((s.zelle||{}).name||"")}"></div></div>
  <h3 style="font-size:18px;margin-top:12px">${y.issuerT}</h3>${[["evo","Evolution Kart School"],["tkd","The Kart Depot"]].map(([k,n])=>`<details style="margin:6px 0"><summary><b>${n}</b></summary>${f(k,"name",x.name)}${f(k,"address",x.address)}${f(k,"phone",x.phone)}${f(k,"email","E-mail")}</details>`).join("")}
  <div class="row" style="margin-top:12px"><button class="btn sm" data-act="saveInvSet">${x.save}</button></div>
- <h3 style="font-size:18px;margin-top:14px">${y.tpls}</h3>${(s.templates||[]).map(tp=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;flex-wrap:nowrap"><span><b>${esc(tp.title)}</b> <span class="mute num">${money(tp.price)}${tp.taxable===false?"":" · tax"}</span></span><button class="btn ghost sm" data-deltpl="${tp.id}">${x.del}</button></div>`).join("")||`<p class="mute">${y.noTpl}</p>`}</div>`})()}
+ <h3 style="font-size:18px;margin-top:14px">${y.tpls}</h3><details><summary class="mute">${(s.templates||[]).length}</summary>${(s.templates||[]).map(tp=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;flex-wrap:nowrap"><span><b>${esc(tp.title)}</b> <span class="mute num">${money(tp.price)}${tp.taxable===false?"":" · tax"}</span></span><button class="btn ghost sm" data-deltpl="${tp.id}">${x.del}</button></div>`).join("")||`<p class="mute">${y.noTpl}</p>`}</details></div>`})()}
  <div class="card"><h3 style="font-size:22px">${x.imp}</h3><p class="mute" style="font-size:13px">${x.impHint}</p><input type="file" id="csv" accept=".csv,text/csv"><p class="msg" id="impmsg" style="color:var(--g)"></p></div>
  <div class="card"><h3 style="font-size:22px">${x.exp}</h3><div class="row"><button class="btn ghost sm" data-act="expItems">${x.expItems}</button><button class="btn ghost sm" data-act="expInv">${x.expInv}</button></div><p class="mute" style="font-size:13px" id="expmsg"></p><textarea id="exparea" class="hide" readonly style="min-height:140px;font-size:12px"></textarea></div>`;
 }
@@ -844,7 +852,7 @@ document.addEventListener("click",async ev=>{
  if(act==="expCsv"){showExport(csvOut(["date","event","mechanic","type","qty","unit","total","note"],(S.expenses||[]).map(e=>[e.date,e.event,e.mechanic,t().et[e.type],e.qty,e.unit,e.total,e.note])),"team-custos.csv");return}
  if(act==="newDoc"){ED=newED(docTab);docForm();return}
  if(act==="edStock"){$("e_pick").innerHTML=`<input type="search" id="e_q" placeholder="${esc(x.search)}" style="margin-top:8px"><div class="pick" id="e_pl">${stockPick("")}</div>`;$("e_q").focus();return}
- if(act==="edTpl"){const tp=S.settings.templates||[];$("e_pick").innerHTML=`<div class="pick">${tp.map(t=>`<button data-tpl="${t.id}"><span><b>${esc(t.title)}</b><br><small class="mute">${esc((t.details||"").split("\n").slice(0,2).join(" · "))}</small></span><span class="num">${money(t.price)}</span></button>`).join("")||`<p class="mute" style="padding:10px">${ix().noTpl}</p>`}</div>`;return}
+ if(act==="edTpl"){$("e_pick").innerHTML=`<input type="search" id="e_tq" placeholder="${esc(x.search)}" style="margin-top:8px" autocomplete="off"><div id="e_tl">${tplPick("")}</div>`;return}
  if(act==="edLine"){syncED();ED.lines.push({itemId:null,desc:"",details:"",qty:1,unit:"",price:0,taxable:true});drawED();const r=document.querySelectorAll("#e_lines [data-k=desc]");r[r.length-1].focus();return}
  if(act==="saveDoc"){syncED();return busy(btn,async()=>{const d=await api("POST","doc",ED);ED=null;await refresh();payOpen=false;docView(d.doc.id)})}
  if(act==="editDoc"){ED=edFrom(S.invoices.find(v=>v.id===id),false);docForm();return}
@@ -874,6 +882,7 @@ function confirmInline(btn,q){if(btn.dataset.armed){return true}btn.dataset.arme
 document.addEventListener("input",ev=>{
  if(ev.target.id==="q"){q=ev.target.value;const p=ev.target.selectionStart;render();const e=$("q");e.focus();e.setSelectionRange(p,p)}
  if(ev.target.id==="e_q")$("e_pl").innerHTML=stockPick(ev.target.value);
+ if(ev.target.id==="e_tq")$("e_tl").innerHTML=tplPick(ev.target.value);
  if(ev.target.closest&&(ev.target.closest("#e_lines")||/^e_(dv|dep)$/.test(ev.target.id)))edTot();
  if(ev.target.closest&&ev.target.closest("[data-et]"))expTot();
  if(/^(s_(pq|from|to|hotel|alimentacao|pulseira|name)|e_ev)$/.test(ev.target.id)||(ev.target.closest&&ev.target.closest("#s_mechs")))simCalc();
